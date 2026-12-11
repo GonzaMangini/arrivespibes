@@ -85,6 +85,7 @@
   .g-bar:hover{transform:scaleY(1.15)}
   .g-bar.open{background:linear-gradient(90deg,var(--ocean) 70%,rgba(19,71,160,.15));border-right-style:dashed}
   .g-bar.here{background:var(--mint)} .g-bar.gone{background:#b9bfcc}
+  .g-gap{position:absolute;top:7px;height:22px;z-index:1;pointer-events:none;border:2px dashed var(--ink);border-radius:6px;background:repeating-linear-gradient(45deg,var(--sand) 0 5px,#fff 5px 10px);display:flex;align-items:center;justify-content:center;font-size:11px;overflow:hidden}
   .g-track span{z-index:2}
   .g-lines{position:absolute;top:14px;bottom:18px;left:166px;right:16px;pointer-events:none}
   .g-band{position:absolute;top:34px;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,194,61,.35) 0 8px,rgba(255,194,61,.15) 8px 16px);border-left:2px solid var(--sun);border-right:2px solid var(--sun)}
@@ -175,6 +176,7 @@
     .g-name{width:72px;font-size:12.5px;padding-right:6px}
     .g-bar{top:7px;height:16px;font-size:0;padding:0;border-width:1.5px}
     .g-bar:hover{transform:none}
+    .g-gap{height:16px;font-size:9px;border-width:1.5px;border-radius:4px}
     .g-lines{left:82px;right:10px;top:10px;bottom:22px}
     .g-band{top:26px}
     .g-today{top:22px}
@@ -424,7 +426,7 @@ const PIBES = [
   { n:"Gordo",             a:"19/12", b:"30/01", roast:"Seis semanas. Se garantiza asado diario y que la parrilla no se enfríe nunca." },
   { n:"Lucas",             a:"16/12", b:null,    roast:"Pasaje de ida. ¿La vuelta? A definir. Spoiler: nunca." },
   { n:"Rambo",             a:"17/12", b:null,    roast:"Sin fecha de vuelta. Rambo no se va: lo sacan." },
-  { n:"Pájaro",            a:"22/12", b:"19/01", roast:"Aterriza el 22 y levanta vuelo el 19 de enero. Cuatro semanas de nido prestado." },
+  { n:"Pájaro",            a:"22/12", b:"19/01", fuera:["23/12","26/12"], roast:"Aterriza el 22 y levanta vuelo el 19 de enero. Cuatro semanas de nido prestado." },
   { n:"Fau",               a:"26/12", b:"08/01", roast:"Llega el 26 \"porque pasa la Navidad con la familia\". Traducción: no quiso poner para los regalos." },
   { n:"Defi",              a:"22/12", b:"01/01", roast:"Se va el 1/1. Brinda a las 00 y a las 10 está en la terminal con la resaca puesta." },
   { n:"Agus",              a:"14/12", b:"03/01", roast:"El primero. Llega una semana antes a calentar la arena. Ansiedad nivel: dios." },
@@ -432,8 +434,8 @@ const PIBES = [
   { n:"La Chispa",         a:"30/12", b:"03/01", roast:"Cuatro noches. Viene para el Año Nuevo y se vuelve. Turismo de resaca." },
   { n:"Pepo",              a:"20/12", b:"20/01", roast:"Del 20 al 20. Un mes justito, prolijo. Sospechosamente organizado." },
   // Vienen pero sin fecha: dejá a/b vacíos y cuando la pasen, completalas
-  { n:"Paisa",             a:null,    b:null,    roast:"Confirmó que viene. ¿Cuándo? Ni él sabe. Misterio nacional." },
-  { n:"Grego",             a:null,    b:null,    roast:"\"Después te confirmo.\" Después es una unidad de tiempo que la ciencia todavía no midió." },
+  { n:"Paisa",             a:"23/12", b:"02/01", roast:"Confirmó que viene. ¿Cuándo? Ni él sabe. Misterio nacional." },
+  { n:"Grego",             a:"23/12", b:"02/01", roast:"\"Después te confirmo.\" Después es una unidad de tiempo que la ciencia todavía no midió." },
   // No vienen: no:true -> sale en gris
   { n:"Feli",  no:true,    a:null,    b:null,    roast:"Seis años esperando esto y Feli no viene. Que lo cuente él en el grupo." },
 ];
@@ -457,7 +459,9 @@ const qs = new URLSearchParams(location.search).get("hoy");
 const nowMs = () => qs ? Date.parse(qs + "T12:00:00-03:00") : Date.now();
 const todayNum = () => Math.floor((nowMs() - AR_OFFSET) / DAY);
 
-const ALLP = PIBES.map(p => ({ ...p, s: p.a ? parse(p.a) : null, e: p.b ? parse(p.b) : null }));
+const ALLP = PIBES.map(p => ({ ...p, s: p.a ? parse(p.a) : null, e: p.b ? parse(p.b) : null, fs: p.fuera ? parse(p.fuera[0]) : null, fe: p.fuera ? parse(p.fuera[1]) : null }));
+const afuera = (p, d) => p.fs !== null && d >= p.fs && d <= p.fe; // días que se va de viaje (inclusive)
+const textoFuera = p => `no está del ${new Date(p.fs * DAY).getUTCDate()} al ${new Date(p.fe * DAY).getUTCDate()}`;
 const P = ALLP.filter(p => !p.no && p.s !== null);
 const GRIS = ALLP.filter(p => p.no);
 const PEND = ALLP.filter(p => !p.no && p.s === null);
@@ -468,7 +472,7 @@ const START = Math.min(...P.map(p => p.s));
 const END = Math.max(...P.map(p => p.e ?? 0));
 P.forEach(p => { p.eff = p.e ?? END; p.nights = p.e ? p.e - p.s : null; });
 
-const presentOn = d => P.filter(p => d >= p.s && d <= p.eff);
+const presentOn = d => P.filter(p => d >= p.s && d <= p.eff && !afuera(p, d));
 const counts = [];
 for (let d = START; d <= END; d++) { const who = presentOn(d); counts.push({ d, who, n: who.length + L.length }); }
 const maxC = Math.max(...counts.map(c => c.n));
@@ -482,6 +486,7 @@ const ALL = maxC === N;
 function status(p, t) {
   if (t < p.s) return { k:"wait", txt: (p.s - t === 1 ? "Llega mañana" : `Llega en ${p.s - t} días`) };
   if (t === p.s) return { k:"today", txt:"LLEGA HOY 🚌" };
+  if (afuera(p, t)) return { k:"wait", txt:`De viaje ✈️ · vuelve el ${fmt(p.fe + 1)}` };
   if (p.e === null || t <= p.e) {
     if (p.e === null) return { k:"here", txt:"Acá · sin fecha de vuelta" };
     const left = p.e - t;
@@ -581,8 +586,9 @@ function renderGantt() {
     const st = status(p, t);
     const cls = "g-bar" + (p.e === null ? " open" : "") + (st.k === "here" || st.k === "today" ? " here" : st.k === "gone" ? " gone" : "");
     const w = ((p.eff - p.s + 1) / span * 100).toFixed(3) + "%";
-    const label = p.e ? `${fmt(p.s)} → ${fmt(p.e)}` : `${fmt(p.s)} → ¿?`;
-    return `<div class="g-row"><div class="g-name">${p.n}</div><div class="g-track"><div class="${cls}" style="left:${pct(p.s)};width:${w}" data-i="${P.indexOf(p)}">${label}</div></div></div>`;
+    const label = (p.e ? `${fmt(p.s)} → ${fmt(p.e)}` : `${fmt(p.s)} → ¿?`) + (p.fs !== null ? ` · ${textoFuera(p)}` : "");
+    const gap = p.fs !== null ? `<div class="g-gap" style="left:${pct(p.fs)};width:${((p.fe - p.fs + 1) / span * 100).toFixed(3)}%" title="${textoFuera(p)}">✈️</div>` : "";
+    return `<div class="g-row"><div class="g-name">${p.n}</div><div class="g-track"><div class="${cls}" style="left:${pct(p.s)};width:${w}${p.fs !== null && p.fs - p.s < 3 ? `;padding-left:calc(${((p.fe + 1 - p.s) / span * 100).toFixed(3)}% + 6px)` : ""}" data-i="${P.indexOf(p)}">${label}</div>${gap}</div></div>`;
   }).join("");
   const pendRows = PEND.map(g => `<div class="g-row"><div class="g-name">${g.n}</div><div class="g-track"><div style="position:absolute;top:16px;left:0;right:0;border-top:2px dashed var(--sun)"></div><span style="position:absolute;left:8px;top:8px;background:var(--sun2);border:2px solid var(--ink);border-radius:99px;padding:0 8px;font-size:11px;font-weight:800">FECHA A CONFIRMAR</span></div></div>`).join("");
   const grisRows = GRIS.map(g => `<div class="g-row" style="opacity:.45"><div class="g-name" style="text-decoration:line-through">${g.n}</div><div class="g-track"><div style="position:absolute;top:14px;left:0;right:0;border-top:2px dashed #8a8a8a"></div><span style="position:absolute;left:8px;top:8px;background:#fff;padding:0 6px;font-size:11px;font-weight:800;color:#777">NO VIENE</span></div></div>`).join("");
@@ -594,7 +600,7 @@ function renderGantt() {
   document.getElementById("gantt").innerHTML = `<div class="g-head">${head}</div>${localRows}${rows}${pendRows}${grisRows}<div class="g-lines">${lines}</div>`;
   document.querySelectorAll(".g-bar").forEach(b => b.addEventListener("click", e => {
     if (b.dataset.l) { toast(`${b.dataset.l} ya está en Madryn. Esperando.`); burst(e.clientX, e.clientY, 40); return; }
-    const p = P[+b.dataset.i]; toast(`${p.n}: ${p.roast}`); burst(e.clientX, e.clientY, 40);
+    const p = P[+b.dataset.i]; toast(`${p.n}: ${p.fs !== null ? `(${textoFuera(p)}) ` : ""}${p.roast}`); burst(e.clientX, e.clientY, 40);
   }));
 }
 
@@ -609,7 +615,7 @@ function renderCards() {
     return `<div class="card" data-i="${P.indexOf(p)}">
       <div class="nights">${nights}</div>
       <div class="nm">${p.n}</div>
-      <div class="dates">${dow(p.s).slice(0,3)} ${fmt(p.s)} → ${p.e ? dow(p.e).slice(0,3) + " " + fmt(p.e) : "sin vuelta"}</div>
+      <div class="dates">${dow(p.s).slice(0,3)} ${fmt(p.s)} → ${p.e ? dow(p.e).slice(0,3) + " " + fmt(p.e) : "sin vuelta"}${p.fs !== null ? `<br>✈️ ${textoFuera(p)}` : ""}</div>
       <span class="badge b-${st.k}">${st.txt}</span>
       <div class="roast">${p.roast}</div>
       ${prog ? `<div class="bar"><i style="width:${prog}%"></i></div>` : ""}
