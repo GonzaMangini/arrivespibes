@@ -16,7 +16,9 @@
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ---------- dock inferior (pestañas / login) ---------- */
-body.has-dock{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.has-dock{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+/* lo que se lleva a la vista con scrollIntoView queda por encima del dock */
+body.has-dock .nuevo,body.has-dock .hilo{scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom));scroll-margin-top:72px}
 body.has-dock .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 .dock{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:520px;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink)}
 

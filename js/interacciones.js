@@ -379,7 +379,15 @@ function abrirForm(id) {
   }
   f.hidden = false;
   f.previousElementSibling.hidden = true; // el botón "➕ Nueva…"
-  f.querySelector("textarea, input:not([type=radio])")?.focus();
+  f.querySelector("textarea, input:not([type=radio])")?.focus({ preventScroll: true });
+  mostrarFinal(f);
+}
+
+// Lleva el final de un bloque a la vista, por encima del dock (el margen lo da scroll-margin-bottom en app.css).
+// Se espera un frame para que el teclado del celu y el render ya hayan acomodado la página.
+function mostrarFinal(el) {
+  if (!el) return;
+  requestAnimationFrame(() => el.scrollIntoView({ block: "nearest", behavior: "smooth" }));
 }
 
 function cerrarForm(f) {
@@ -493,7 +501,11 @@ function bind() {
       case "opiniones":
         if (abiertos.has(id)) abiertos.delete(id); else abiertos.add(id);
         renderEncuestas();
-        if (abiertos.has(id)) $(`[data-key="comentarios_encuesta:${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+        if (abiertos.has(id)) {
+          const input = $(`[data-key="comentarios_encuesta:${CSS.escape(id)}"]`);
+          input?.focus({ preventScroll: true });
+          mostrarFinal(input?.closest(".hilo"));
+        }
         break;
     }
   });
