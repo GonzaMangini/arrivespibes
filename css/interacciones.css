@@ -1,0 +1,124 @@
+/* =====================================================================
+   Encuestas, preguntas y asados. Mismo look que el resto:
+   bordes gruesos en --ink, sombras duras, Bricolage Grotesque.
+   ===================================================================== */
+.feed{display:flex;flex-direction:column;gap:18px}
+.admin-only{margin-bottom:22px}
+.admin-only>.btn{margin-top:0}
+
+/* ---------- formularios del admin ---------- */
+.nuevo h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.nuevo textarea.input{resize:vertical;min-height:64px;line-height:1.3}
+.nuevo .err{margin-top:16px}
+.row2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:20px}
+.row2 .btn{margin:0;width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;font-weight:800;font-size:16px;padding:12px 8px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;transition:transform .1s,box-shadow .1s}
+.seg input:checked+span{background:var(--sun2);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.seg input:focus-visible+span{outline:3px solid var(--ocean);outline-offset:2px}
+.opciones{margin-top:12px}
+.opc-list{display:flex;flex-direction:column;gap:8px}
+.opc-row{display:flex;gap:8px;align-items:center}
+.opc-row .input{font-size:16px;padding:10px 12px}
+.opciones .linkbtn{margin:10px 0 0;padding:4px 0}
+.nuevo input[type=datetime-local]{min-height:52px}
+
+/* ---------- tarjetas ---------- */
+.item{position:relative;padding:18px 16px}
+.item.closed{background:#faf6ee}
+.item .q{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:8px 0 14px;word-break:break-word}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.meta .x{margin-left:auto}
+.meta.bottom{margin-top:16px;padding-top:12px;border-top:2px dashed var(--sand2)}
+.badge{margin-left:auto;background:var(--ink);color:#fff;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px}
+.hint{font-size:14px;font-weight:600;color:var(--muted);margin:12px 0 0}
+
+/* personas */
+.pchip{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--sand);border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px 2px 2px;line-height:1.2;white-space:nowrap}
+.mini{flex:none;display:inline-block;width:22px;height:22px;font-size:13px}
+.mini .av{border:1.5px solid var(--ink)}
+.who{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 2px}
+
+/* ---------- opciones de encuesta ---------- */
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:12px 14px;font:inherit;color:var(--ink);text-align:left;background:#fff;border:2.5px solid var(--ink);border-radius:14px;cursor:pointer;overflow:hidden;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.opt:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.opt:disabled{cursor:default}
+.opt .fill{position:absolute;inset:0 auto 0 0;background:#dfe9fb;transition:width .35s ease;z-index:0}
+.opt.mine .fill{background:var(--sun2)}
+.opt.win{border-color:var(--mint);box-shadow:3px 3px 0 var(--mint)}
+.opt .ol,.opt .oc{position:relative;z-index:1}
+.opt .ol{font-weight:800;font-size:18px;word-break:break-word}
+.opt .oc{flex:none;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-weight:700}
+
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chipbtn{font:inherit;font-size:14px;font-weight:800;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.chipbtn.on{background:var(--sun2)}
+.chipbtn.danger{margin-left:auto}
+.chipbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+
+.x{flex:none;font:inherit;font-size:14px;font-weight:800;line-height:1;color:var(--muted);background:none;border:0;padding:6px;cursor:pointer;border-radius:8px}
+.x:hover{background:var(--sand)}
+
+/* ---------- hilos (opiniones / respuestas) ---------- */
+.hilo{margin-top:14px;padding-top:14px;border-top:2px dashed var(--sand2)}
+.coms{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}
+.com{display:flex;gap:9px;align-items:flex-start}
+.com>.mini{width:30px;height:30px;font-size:17px;margin-top:2px}
+.com .ct{flex:1;min-width:0;background:var(--sand);border-radius:4px 14px 14px 14px;padding:8px 11px}
+.com .ct b{font-size:14px}
+.com .ct small{font-size:12px;color:var(--muted);font-weight:600}
+.com .ct p{margin:3px 0 0;font-size:16px;line-height:1.35;word-break:break-word}
+.hilo .hint{margin:0 0 12px}
+.com-form{display:flex;gap:8px}
+.com-form .input{font-size:16px;padding:10px 12px}
+.com-form .btn{margin:0;padding:0 16px;font-size:18px;flex:none}
+
+/* ---------- asados ---------- */
+.asado .lugar{font-size:17px;font-weight:700;margin:-6px 0 0}
+.asado .nota{font-size:15.5px;line-height:1.4;margin:8px 0 0;color:var(--ink);opacity:.85;white-space:pre-line}
+.asado.destacado{background:var(--sun2);box-shadow:5px 5px 0 var(--ink)}
+.asado.destacado .pchip{background:#fff}
+.asado.destacado .meta{color:var(--ink)}
+.kick{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;padding:5px 10px;border-radius:999px}
+.estados{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.est{display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:9px 4px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.est .ic{font-size:22px;line-height:1}
+.est b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.est.mine{background:var(--ocean);color:#fff}
+.est:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.est:disabled{cursor:default;opacity:.75}
+.lista{margin-top:12px}
+.lista .lt{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.asado.destacado .lista .lt{color:var(--ink)}
+.pasados{margin-top:8px}
+.pasados>summary{margin-top:8px}
+
+/* ---------- estados vacíos / cargando ---------- */
+.empty{text-align:center;font-size:17px;font-weight:700;line-height:1.4}
+.empty .big{font-size:42px;display:block;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+.spin{animation:girar 1.2s linear infinite;display:inline-block!important}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+@media (max-width:600px){
+  .item{padding:16px 13px}
+  .item .q{font-size:21px}
+  .opt .ol{font-size:17px}
+}
+.nw{white-space:nowrap}
+
+/* ---------- entrar: nombre + celu ---------- */
+.login{text-align:left}
+.login h2{margin:0 0 14px}
+.nombres{display:flex;flex-wrap:wrap;gap:8px}
+.nombres button{font:inherit;font-weight:800;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;transition:transform .1s,box-shadow .1s}
+.nombres button[aria-checked="true"]{background:var(--sun2);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.login .input.code{font-size:22px;letter-spacing:.06em}
+.login .err{margin-top:14px}
+
+/* ---------- perfil: elegir emoji ---------- */
+.me-lbl{display:block;margin:18px 0 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.me-pick button.sin{grid-column:span 3;aspect-ratio:auto;min-height:40px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink)}

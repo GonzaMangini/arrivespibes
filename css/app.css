@@ -1,0 +1,88 @@
+/* =====================================================================
+   Login, perfil y pestañas. Reusa las variables de index.html
+   (--ink, --sand, --sun2, --ocean, --coral, --r…) y el mismo look:
+   bordes gruesos, sombras duras, Bricolage Grotesque.
+   ===================================================================== */
+[hidden]{display:none!important}
+
+/* ---------- header: avatar ---------- */
+.top-right{display:flex;align-items:center;gap:8px;min-width:0}
+.me{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:#fff;padding:0;cursor:pointer;box-shadow:2px 2px 0 var(--ink);overflow:hidden;font-size:20px;transition:transform .1s,box-shadow .1s}
+.me:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+
+/* ---------- avatar genérico ---------- */
+.av{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;font-weight:800;line-height:1;background:var(--sun2);color:var(--ink)}
+.av-emoji{background:#fff}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---------- dock inferior (pestañas / login) ---------- */
+body.has-dock{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.has-dock .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+.dock{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:520px;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink)}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 2px;border-radius:15px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-weight:700;font-size:12.5px;line-height:1}
+.tabs a .ic{font-size:21px;line-height:1}
+.tabs a.on{background:var(--sun2);border-color:var(--ink)}
+.tabs a:active{transform:scale(.96)}
+
+.loginbar{display:flex;flex-direction:column;gap:6px;padding:10px}
+.loginbar small{text-align:center;color:var(--muted);font-size:13px;font-weight:600}
+.loginbar small.warn{color:#b3261e}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit;font-weight:800;font-size:17px;background:var(--ocean);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.gbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.gbtn:disabled{opacity:.6;cursor:wait}
+.gbtn .g{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center}
+
+/* ---------- cajas y formularios ---------- */
+.box{background:#fff;border:2.5px solid var(--ink);border-radius:var(--r);padding:22px 18px;box-shadow:4px 4px 0 var(--ink)}
+.gate section{padding-top:24px}
+.gate .box{max-width:520px;margin:0 auto}
+.gate h2{margin-top:4px}
+.whoami{font-size:14px;color:var(--muted);margin:-14px 0 4px;word-break:break-all}
+
+.field{display:block;margin-top:18px}
+.field>.lbl{display:block;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.input{width:100%;font:inherit;font-size:18px;font-weight:600;color:var(--ink);background:var(--sand);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;outline:none;-webkit-appearance:none;appearance:none}
+.input:focus{background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.input.code{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em}
+
+.pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pick button{aspect-ratio:1;display:grid;place-items:center;padding:0;font-size:24px;line-height:1;background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer;overflow:hidden;transition:transform .1s,box-shadow .1s}
+.pick button[aria-checked="true"]{background:var(--sun2);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.pick button.foto{grid-column:span 2;aspect-ratio:auto;display:flex;gap:6px;justify-content:center;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink)}
+.pick button.foto img{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);object-fit:cover}
+.otro{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.otro .input{width:76px;padding:8px 10px;font-size:20px;text-align:center}
+
+.preview{display:flex;align-items:center;gap:12px;margin-top:20px;padding:12px;border:2px dashed var(--ink);border-radius:16px;background:var(--sand)}
+.preview .pav{flex:none;width:52px;height:52px;border:2px solid var(--ink);border-radius:50%;font-size:28px}
+.preview b{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.05;word-break:break-word}
+.preview small{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+.err{margin-top:14px;background:#ffd4d7;border:2px solid var(--coral);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}
+.btn.full{width:100%;margin-top:18px}
+.btn.sun{background:var(--sun2)}
+.btn:disabled{opacity:.6;cursor:wait}
+.linkbtn{display:block;margin:14px auto 0;padding:6px;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+/* ---------- pestañas en construcción ---------- */
+.soon{text-align:center;font-size:17px;font-weight:700}
+.soon .big{font-size:44px;display:block;margin-bottom:6px}
+
+/* ---------- hoja de perfil ---------- */
+.sheet{margin:auto auto 0;width:100%;max-width:min(520px,100%);max-height:90vh;border:3px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;padding:26px 20px calc(18px + env(safe-area-inset-bottom));background:var(--sand);color:var(--ink);text-align:center}
+.sheet::backdrop{background:rgba(19,32,58,.5)}
+.sheet .sav{width:84px;height:84px;margin:0 auto 10px;border:3px solid var(--ink);border-radius:50%;font-size:46px;box-shadow:3px 3px 0 var(--ink)}
+.sheet .sname{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05;word-break:break-word}
+.sheet .smail{font-size:14px;color:var(--muted);margin-top:4px;word-break:break-all}
+@media (min-width:601px){
+  .sheet{margin:auto;border-bottom:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink)}
+}
+@media (max-width:600px){
+  .me{width:34px;height:34px;font-size:18px}
+  .gate section{padding-top:16px}
+  .box{padding:18px 14px;box-shadow:3px 3px 0 var(--ink)}
+  .pick{gap:6px}
+  .pick button{font-size:22px;border-radius:10px}
+}

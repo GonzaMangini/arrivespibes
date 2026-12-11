@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YA ESTAMOS · Verano en Madryn</title>
-<meta name="description" content="6 años después, los 13 otra vez juntos. Cuenta regresiva oficial.">
+<meta name="description" content="Verano 26/27 en Madryn. Cuenta regresiva oficial para estar todos.">
 <meta property="og:title" content="YA ESTAMOS · Verano en Madryn">
-<meta property="og:description" content="6 años después, los 13 otra vez juntos. Entrá y fijate cuánto falta.">
+<meta property="og:description" content="Verano 26/27 en Madryn. Entrá y fijate cuánto falta para estar todos.">
 <meta name="theme-color" content="#1347a0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌞</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,6 +63,15 @@
   .next .who{font-size:clamp(24px,3.6vw,34px);font-weight:800}
   .next .when{font-family:"JetBrains Mono",monospace;font-size:clamp(20px,3vw,28px);color:var(--sun2);margin-left:auto}
 
+  /* secciones plegables */
+  .plegable>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;margin-top:0}
+  .plegable>summary::-webkit-details-marker{display:none}
+  .plegable .ocultar{display:none}
+  .plegable[open] .ver{display:none}
+  .plegable[open] .ocultar{display:inline}
+  .plegable-body{margin-top:24px}
+  .plegable-body h2{margin-top:32px}
+  .plegable-body h2:first-child{margin-top:0}
   /* gantt */
   .gantt-scroll{overflow-x:auto;border:2.5px solid var(--ink);border-radius:var(--r);background:#fff;box-shadow:4px 4px 0 var(--ink)}
   .gantt{min-width:860px;padding:14px 16px 18px;position:relative}
@@ -187,6 +196,8 @@
     .toast{bottom:calc(16px + env(safe-area-inset-bottom));font-size:14px}
   }
 </style>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/interacciones.css">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -196,16 +207,21 @@
 <header class="top">
   <div class="wrap">
     <div class="logo">YA ESTAMOS<span>.</span></div>
-    <div class="chip"><span class="dot"></span><span id="liveCount">3/16 en Madryn</span></div>
+    <div class="top-right">
+      <div class="chip"><span class="dot"></span><span id="liveCount">3/16 en Madryn</span></div>
+      <button class="me" id="meBtn" type="button" aria-label="Tu perfil" hidden></button>
+    </div>
   </div>
 </header>
 
+<!-- PESTAÑA: CUENTA REGRESIVA (todo lo original, sin cambios) -->
+<div id="tab-cuenta">
 <main class="wrap">
   <!-- HERO -->
   <div class="hero">
     <div class="sunball"></div>
-    <span class="kicker" id="kicker">VERANO 26/27 · 6 AÑOS DESPUÉS</span>
-    <h1 id="heroTitle">Faltan para estar los 13 juntos</h1>
+    <span class="kicker" id="kicker">VERANO 26/27</span>
+    <h1 id="heroTitle">Esto falta para estar todos</h1>
     <p class="lead" id="heroLead"></p>
     <div class="count" id="countdown">
       <div class="cbox"><b id="cd-d">00</b><small>días</small></div>
@@ -225,19 +241,14 @@
     <div class="next" id="next"></div>
   </section>
 
-  <!-- STATS -->
-  <section>
-    <h2>Los números no mienten</h2>
-    <p class="sub">Estadística seria, hecha por profesionales del bardo.</p>
-    <div class="stats" id="stats"></div>
-  </section>
-
   <!-- GANTT -->
   <section>
     <h2>Quién está cuándo</h2>
     <p class="sub">La franja amarilla es cuando estamos <span class="nTot">todos</span>. Tocá una barra y te dice algo.</p>
     <div class="gantt-scroll"><div class="gantt" id="gantt"></div></div>
   </section>
+
+
 
   <!-- CHICANA -->
   <section>
@@ -250,11 +261,16 @@
     </div>
   </section>
 
-  <!-- FICHAS -->
+  <!-- FICHAS (plegadas) -->
   <section>
-    <h2>Las fichas</h2>
-    <p class="sub">Ordenados por llegada. Tocá una ficha para festejar (o putear).</p>
-    <div class="cards" id="cards"></div>
+    <details class="plegable" id="fichasBox">
+      <summary class="btn"><span class="ver">🃏 Ver las fichas</span><span class="ocultar">🙈 Ocultar las fichas</span></summary>
+      <div class="plegable-body">
+        <h2>Las fichas</h2>
+        <p class="sub">Ordenados por llegada. Tocá una ficha para festejar (o putear).</p>
+        <div class="cards" id="cards"></div>
+      </div>
+    </details>
   </section>
 
   <!-- CALENDARIO -->
@@ -269,12 +285,133 @@
       <span style="margin-left:12px">· borde naranja = estamos <span class="nTot">todos</span> · borde rojo = hoy</span>
     </div>
   </section>
+
 </main>
 
 <footer>
-  <b>Nos criamos juntos. Volvemos a juntarnos.</b><br>
   Hecho para laburar la ansiedad · Madryn, verano 26/27
 </footer>
+</div>
+
+
+<!-- PESTAÑAS NUEVAS (parte 2) -->
+<main class="wrap" id="tab-encuestas" hidden>
+  <section>
+    <h2>Encuestas</h2>
+    <p class="sub">Para decidir todo a votación (y después no hacerle caso al resultado).</p>
+    <div class="admin-only" hidden>
+      <button type="button" class="btn sun" data-act="nuevo" data-form="fEncuesta">➕ Nueva encuesta</button>
+      <form class="box nuevo" id="fEncuesta" hidden novalidate>
+        <h3>Nueva encuesta</h3>
+        <label class="field"><span class="lbl">Pregunta</span>
+          <textarea class="input" name="pregunta" rows="2" maxlength="200" placeholder="¿Hacemos asado el 31?"></textarea></label>
+        <div class="field"><span class="lbl">Respuestas</span>
+          <div class="seg" role="radiogroup" aria-label="Tipo de respuestas">
+            <label><input type="radio" name="tipo" value="sino" checked><span>👍 Sí / No</span></label>
+            <label><input type="radio" name="tipo" value="opciones"><span>📋 Opciones</span></label>
+          </div>
+          <div class="opciones" hidden>
+            <div class="opc-list"></div>
+            <button type="button" class="linkbtn" data-act="add-opc">+ Agregar opción</button>
+          </div>
+        </div>
+        <label class="field"><span class="lbl">Cierra (opcional)</span>
+          <input class="input" type="datetime-local" name="cierra"></label>
+        <p class="err" role="alert" hidden></p>
+        <div class="row2">
+          <button type="button" class="btn" data-act="cancelar">Cancelar</button>
+          <button type="submit" class="btn sun">Publicar 📊</button>
+        </div>
+      </form>
+    </div>
+    <div class="feed" id="listEncuestas"></div>
+  </section>
+</main>
+<main class="wrap" id="tab-preguntas" hidden>
+  <section>
+    <h2>Preguntas</h2>
+    <p class="sub">El admin pregunta, el resto opina. ¿Quién trae el fernet?</p>
+    <div class="admin-only" hidden>
+      <button type="button" class="btn sun" data-act="nuevo" data-form="fPregunta">➕ Nueva pregunta</button>
+      <form class="box nuevo" id="fPregunta" hidden novalidate>
+        <h3>Nueva pregunta</h3>
+        <label class="field"><span class="lbl">Pregunta</span>
+          <textarea class="input" name="texto" rows="3" maxlength="280" placeholder="¿Quién trae el fernet?"></textarea></label>
+        <p class="err" role="alert" hidden></p>
+        <div class="row2">
+          <button type="button" class="btn" data-act="cancelar">Cancelar</button>
+          <button type="submit" class="btn sun">Publicar 💬</button>
+        </div>
+      </form>
+    </div>
+    <div class="feed" id="listPreguntas"></div>
+  </section>
+</main>
+<main class="wrap" id="tab-asados" hidden>
+  <section>
+    <h2>Asados</h2>
+    <p class="sub">Fecha, lugar y quién va. El resto lo decide la parrilla.</p>
+    <div class="admin-only" hidden>
+      <button type="button" class="btn sun" data-act="nuevo" data-form="fAsado">➕ Nuevo asado</button>
+      <form class="box nuevo" id="fAsado" hidden novalidate>
+        <h3>Nuevo asado</h3>
+        <label class="field"><span class="lbl">Día y hora</span>
+          <input class="input" type="datetime-local" name="fecha"></label>
+        <label class="field"><span class="lbl">Lugar</span>
+          <input class="input" type="text" name="lugar" maxlength="120" placeholder="Lo del Gordo" autocomplete="off"></label>
+        <label class="field"><span class="lbl">Nota (opcional)</span>
+          <textarea class="input" name="nota" rows="2" maxlength="500" placeholder="Cada uno trae su bebida. Carne: $X por cabeza."></textarea></label>
+        <p class="err" role="alert" hidden></p>
+        <div class="row2">
+          <button type="button" class="btn" data-act="cancelar">Cancelar</button>
+          <button type="submit" class="btn sun">Armar asado 🔥</button>
+        </div>
+      </form>
+    </div>
+    <div class="feed" id="listAsados"></div>
+  </section>
+</main>
+
+<!-- DOCK INFERIOR -->
+<nav class="dock tabs" id="tabbar" aria-label="Secciones" hidden>
+  <a href="#cuenta" data-tab="cuenta" aria-label="Cuenta regresiva"><span class="ic">⏳</span>Cuenta</a>
+  <a href="#encuestas" data-tab="encuestas"><span class="ic">📊</span>Encuestas</a>
+  <a href="#preguntas" data-tab="preguntas"><span class="ic">💬</span>Preguntas</a>
+  <a href="#asados" data-tab="asados"><span class="ic">🔥</span>Asados</a>
+</nav>
+<div class="dock loginbar" id="loginbar" hidden>
+  <button class="gbtn" id="loginBtn" type="button">
+    <span class="g" aria-hidden="true">🔑</span>
+    <span id="loginTxt">Entrar</span>
+  </button>
+  <small id="loginHint">Para votar, preguntar y armar los asados.</small>
+</div>
+
+<!-- HOJA DE PERFIL -->
+<!-- ENTRAR: nombre + celu -->
+<dialog class="sheet login" id="loginSheet" aria-labelledby="lTitle">
+  <form id="loginForm" novalidate>
+    <h2 id="lTitle">¿Quién sos?</h2>
+    <div class="nombres" id="lNombres" role="radiogroup" aria-labelledby="lTitle"></div>
+    <label class="field">
+      <span class="lbl" id="lTelLbl">Tu número de celu</span>
+      <input class="input code" id="lTel" type="tel" inputmode="numeric" autocomplete="off" placeholder="2804123456" maxlength="20" enterkeyhint="go">
+    </label>
+    <p class="err" id="lErr" role="alert" hidden></p>
+    <button class="btn sun full" id="lSubmit" type="submit">Entrar 🤙</button>
+  </form>
+  <button class="linkbtn" id="lClose" type="button">Cerrar</button>
+</dialog>
+
+<dialog class="sheet" id="meSheet" aria-labelledby="meName">
+  <div class="sav" id="meAv"></div>
+  <div class="sname" id="meName"></div>
+  <div class="smail" id="meMail"></div>
+  <span class="lbl me-lbl">Tu cara</span>
+  <div class="pick me-pick" id="meEmoji" role="radiogroup" aria-label="Tu emoji"></div>
+  <button class="btn full" id="logoutBtn" type="button">Salir</button>
+  <button class="linkbtn" id="meClose" type="button">Cerrar</button>
+</dialog>
 
 <script>
 /* ============ DATOS: editá acá ============ */
@@ -362,14 +499,14 @@ function renderHero() {
   const rango = fullS === fullE ? `el ${fmt(fullS)}` : `del ${fmt(fullS)} al ${fmt(fullE)}`;
   const incluyeAN = fullS <= parse("01/01") && fullE >= parse("31/12");
   if (t < fullS) {
-    title.textContent = ALL ? `Faltan para estar los ${N} juntos` : `Faltan para la juntada máxima`;
-    lead.textContent = `Nos criamos juntos. Seis años después, ${ALL ? "estamos todos" : `estamos ${maxC}`} ${rango} en ${LUGAR}.`;
+    title.textContent = ALL ? "Esto falta para estar todos" : "Esto falta para la juntada máxima";
+    lead.textContent = `${ALL ? "Estamos todos" : `Estamos ${maxC}`} ${rango} en ${LUGAR}.`;
     note.innerHTML = (incluyeAN ? `Dato: <em>el Año Nuevo lo pasamos los ${maxC}</em>. Sin excusas.` : "") +
       `<br><span style="opacity:.85">Feli puto.</span>`;
     cd.style.display = "";
   } else if (t <= fullE) {
     title.textContent = ALL ? "ESTAMOS TODOS. No es simulacro." : `Estamos ${maxC}. Máximo histórico.`;
-    lead.textContent = `${N} pibes, un mismo lugar, después de seis años. Dejá el teléfono y andá a la playa.`;
+    lead.textContent = `${N} pibes, un mismo lugar. Dejá el teléfono y andá a la playa.`;
     note.innerHTML = `Quedan <em>${fullE - t + 1} ${plural(fullE - t + 1,"día")}</em> con el equipo completo. Que no se desperdicie.`;
     cd.style.display = "none";
   } else if (t <= END) {
@@ -378,7 +515,7 @@ function renderHero() {
     note.innerHTML = ""; cd.style.display = "none";
   } else {
     title.textContent = "Se terminó. Arranca la cuenta para el próximo.";
-    lead.textContent = "Que no pasen otros seis años, eh.";
+    lead.textContent = "Nos vemos el verano que viene.";
     note.innerHTML = ""; cd.style.display = "none";
   }
 }
@@ -671,12 +808,13 @@ function loop() {
 
 /* ---------- INIT ---------- */
 document.querySelectorAll(".nTot").forEach(e => e.textContent = "los " + maxC);
-function renderAll() { renderHero(); renderNext(); renderStats(); renderGantt(); renderCards(); renderCal(); }
+function renderAll() { renderHero(); renderNext(); renderGantt(); renderCards(); renderCal(); }
 renderAll(); tick();
 setInterval(tick, 1000);
 let lastDay = todayNum();
 setInterval(() => { if (todayNum() !== lastDay) { lastDay = todayNum(); renderAll(); } }, 60e3);
 if (todayNum() >= fullS && todayNum() <= fullE) setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 160), 400);
 </script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

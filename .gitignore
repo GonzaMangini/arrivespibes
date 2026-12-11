@@ -1,0 +1,10 @@
+# Tiene los celulares de todos: NUNCA subir (el repo es público)
+supabase/usuarios.sql
+
+# Backups locales
+*.antes-de-claude.*
+*.google.*
+
+# Herramientas
+.vercel
+node_modules
