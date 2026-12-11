@@ -200,6 +200,7 @@
 </style>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/interacciones.css">
+<link rel="stylesheet" href="css/extras.css">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -403,6 +404,38 @@
     <button class="btn sun full" id="lSubmit" type="submit">Entrar 🤙</button>
   </form>
   <button class="linkbtn" id="lClose" type="button">Cerrar</button>
+</dialog>
+
+<!-- ETIQUETAS DE LA DERECHA: amigo invisible + días de playa -->
+<div class="tags" id="tags" hidden>
+  <button type="button" class="tag" id="tagAI" aria-label="Amigo invisible del 30/12">
+    <span class="tag-ic" aria-hidden="true">🎁</span><span class="tag-t">30/12</span><span class="tag-n" id="tagAIn"></span>
+  </button>
+  <button type="button" class="tag playa" id="tagPlaya">
+    <span class="tag-ic" aria-hidden="true">🏖️</span><span class="tag-t">Playa</span><span class="tag-n" id="tagPlayaN">0</span>
+  </button>
+</div>
+
+<dialog class="sheet x-sheet" id="aiSheet" aria-labelledby="aiTitle">
+  <h2 id="aiTitle">Amigo invisible 🎁</h2>
+  <p class="x-sub">Miércoles 30/12, en el asado. <span id="aiFalta"></span></p>
+  <div id="aiBox"></div>
+  <button class="linkbtn" type="button" data-cerrar>Cerrar</button>
+</dialog>
+
+<dialog class="sheet x-sheet" id="playaSheet" aria-labelledby="playaTitle">
+  <h2 id="playaTitle">Días de playa 🏖️</h2>
+  <div class="x-yo"><b id="playaYo">0</b><span>días llevás</span></div>
+  <button type="button" class="btn sun full" id="playaHoy">🏖️ Hoy fui a la playa</button>
+  <div class="x-chips" id="playaMios"></div>
+  <form class="x-otro" id="playaForm" novalidate>
+    <input class="input" type="date" lang="es-AR" id="playaOtro" min="2026-12-01" aria-label="Marcar otro día">
+    <button type="submit" class="btn">+ Otro día</button>
+  </form>
+  <hr class="x-sep">
+  <span class="x-lbl">Ranking del grupo</span>
+  <ol class="x-rank" id="playaRanking"></ol>
+  <button class="linkbtn" type="button" data-cerrar>Cerrar</button>
 </dialog>
 
 <dialog class="sheet" id="meSheet" aria-labelledby="meName">

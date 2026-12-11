@@ -1,6 +1,7 @@
 import { sb, configured } from "./supabase.js";
 import { $, toast, burst, avatarEl } from "./ui.js";
 import { startInteracciones, stopInteracciones } from "./interacciones.js";
+import { startExtras, stopExtras } from "./extras.js";
 
 const TABS = ["cuenta", "encuestas", "preguntas", "asados"];
 const EMOJIS = ["😎", "🤙", "🍺", "🧉", "🔥", "🌊", "🏖️", "🦀", "🐧", "🐋", "🥩", "⚽", "🎸", "🤠", "👽", "🦩", "🐒", "🍕"];
@@ -66,7 +67,7 @@ async function applySession(session) {
   const my = ++seq;
   app.session = session;
   if (!session) {
-    stopInteracciones();
+    stopInteracciones(); stopExtras();
     app.perfil = null;
     app.state = "anon";
     render();
@@ -83,14 +84,14 @@ async function applySession(session) {
 
   if (error) {
     console.error(error);
-    stopInteracciones();
+    stopInteracciones(); stopExtras();
     app.state = "offline";
   } else if (data) {
     app.perfil = data;
     app.state = "member";
   } else {
     // Cuenta sin perfil: no debería pasar (las crea usuarios.sql). Afuera.
-    stopInteracciones();
+    stopInteracciones(); stopExtras();
     await sb.auth.signOut({ scope: "local" });
     if (my !== seq) return;
     app.session = null;
@@ -100,6 +101,7 @@ async function applySession(session) {
   render();
   if (app.state === "member") {
     startInteracciones(app.perfil);
+    startExtras(app.perfil);
     if (login.bienvenida) {
       login.bienvenida = false;
       toast(`Adentro, ${app.perfil.apodo} 🎉`);
