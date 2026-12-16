@@ -127,6 +127,39 @@ Ahora se entra tocando tu nombre y poniendo tu número de celu, todo junto. Goog
 
 ---
 
+## i) Fotos y videos al Drive de Gonza
+
+Cualquiera que entre ve la etiqueta **📸 Fotos** y sube lo que quiera. Va todo a una carpeta de tu Drive, "YA ESTAMOS · Fotos verano 26/27", que se crea sola la primera vez. Ocupa espacio de **tu** cuenta (la gratis trae 15 GB entre Drive, Gmail y Google Fotos). El permiso es `drive.file`: la app solo ve lo que sube ella, no el resto de tu Drive.
+
+**1. Google Cloud** (<https://console.cloud.google.com>, podés usar el proyecto del paso b)
+   - **APIs & Services → Library** → buscá **Google Drive API** → **Enable**.
+   - **Google Auth Platform → Audience**: tiene que estar **In production**. En *Testing* el permiso se vence a los 7 días y las fotos dejan de subir.
+   - **Clients → Create client** → *Web application*, nombre "Fotos". En **Authorized redirect URIs** poné `https://developers.google.com/oauthplayground`.
+   - Copiá el **Client ID** y el **Client Secret** (el secret se muestra una sola vez).
+
+**2. Autorizar tu Drive** (<https://developers.google.com/oauthplayground>)
+   - Engranaje ⚙️ → tildá **Use your own OAuth credentials** → pegá el Client ID y el Secret.
+   - A la izquierda, en *Input your own scopes*: `https://www.googleapis.com/auth/drive.file` → **Authorize APIs** → entrá con la cuenta donde querés las fotos.
+   - **Exchange authorization code for tokens** → copiá el **Refresh token** (empieza con `1//`).
+
+**3. Supabase → Edge Functions**
+   - **Secrets**: agregá `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REFRESH_TOKEN`. ⚠️ Van solo acá: nunca en el repo ni en `js/config.js`.
+   - **Deploy a new function → Via Editor**: nombre `fotos` (tal cual), borrá el ejemplo, pegá todo `supabase/functions/fotos/index.ts` → **Deploy**.
+   - En los detalles de la función, **desactivá "Verify JWT"** (la sesión la valida la función).
+
+**4. Probar**: publicá la web, entrá, subí una foto y tocá **📂 Abrir la carpeta en Drive** (ese botón lo ve solo el admin).
+
+Para que los demás vean las fotos, compartí esa carpeta desde Drive. Podés cambiarle el nombre o moverla: la app la sigue encontrando.
+
+| Mensaje en la app | Qué revisar |
+|---|---|
+| "Las fotos todavía no están conectadas" | Falta publicar la función `fotos` o alguno de los 3 secretos. |
+| "Se desconectó el Drive" | El permiso venció o lo revocaste: repetí el punto 2 y actualizá `GOOGLE_REFRESH_TOKEN`. |
+| "Se llenó el Drive de Gonza" | Liberá espacio o ampliá el plan de Google. |
+| Se corta siempre con "Se cortó la conexión" | Mirá los **Logs** de la función. Suele ser la Drive API sin habilitar o "Verify JWT" activado. |
+
+---
+
 ## Probar en local
 
 
