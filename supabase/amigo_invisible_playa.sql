@@ -99,6 +99,12 @@ $$;
 
 
 -- ---------------------------------------------------------------------
--- 3. CHEQUEO (no muestra las parejas, solo cuántos entraron)
+-- 3. CHEQUEO (no muestra las parejas)
+--    Tiene que dar: participantes 19, reciben 19, a_si_mismos 0
 -- ---------------------------------------------------------------------
-select count(*) as participantes_amigo_invisible from public.amigo_invisible;
+notify pgrst, 'reload schema';   -- que la web vea las tablas nuevas enseguida
+
+select count(*)                                          as participantes,
+       count(distinct recibe_id)                         as reciben,
+       count(*) filter (where regala_id = recibe_id)     as a_si_mismos
+from public.amigo_invisible;
