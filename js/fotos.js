@@ -4,10 +4,12 @@
 //  celu manda el archivo a Google. Si se corta la señal, retoma desde donde quedó.
 // =====================================================================
 import { sb } from "./supabase.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 import { $, toast, burst } from "./ui.js";
 
-const A_LA_VEZ = 2;
-const INTENTOS = 6;
+const A_LA_VEZ = 3;
+const INTENTOS = 6; // seguidos sin avanzar nada; si avanza, la cuenta vuelve a cero
+const PEDAZO = 4 * 1024 * 1024; // Drive pide múltiplos de 256 KB
 const SIN_AVANCE = 60e3; // si en 1 minuto no avanza nada, se corta y se retoma
 
 // Android a veces no informa el tipo del archivo: se saca de la extensión
@@ -28,14 +30,13 @@ const FATALES = {
 };
 
 // item: { file, estado: espera|subiendo|listo|error, enviado, url, error }
-const F = { activo: false, items: [], corriendo: 0, xhrs: new Set(), bound: false, wake: null, tanda: 0 };
+const F = { activo: false, items: [], corriendo: 0, xhrs: new Set(), bound: false, wake: null, tanda: 0, puente: false };
 
 /* ---------------- arranque / parada (los llama app.js) ---------------- */
-export function startFotos(perfil) {
+export function startFotos() {
   if (!F.bound) { bind(); F.bound = true; }
   F.activo = true;
   $("#tagFotos").hidden = false;
-  $("#fotosDrive").hidden = !perfil.es_admin;
   render();
 }
 
@@ -61,40 +62,86 @@ async function pedir(body) {
   if (res instanceof Response) {
     const codigo = res.status === 404 ? "sin_configurar" : (await res.json().catch(() => ({}))).error;
     if (FATALES[codigo]) throw fatal(codigo);
+    throw new Error(codigo || "servidor " + res.status);
   }
-  throw error;
+  throw new Error("sin conexión con el servidor");
 }
 
-// De a uno: si dos arrancan juntos la primera vez, cada uno crearía su carpeta en Drive
-let cola = Promise.resolve();
-function iniciar(file) {
-  const p = cola.then(() => pedir({ accion: "iniciar", nombre: file.name, tipo: tipoDe(file), bytes: file.size, fecha: file.lastModified }));
-  cola = p.catch(() => {});
+// El primero va solo: si dos arrancan juntos la primera vez, cada uno crearía su carpeta en Drive
+let primero = null;
+async function iniciar(file) {
+  const pedirUrl = () => pedir({ accion: "iniciar", nombre: file.name, tipo: tipoDe(file), bytes: file.size, fecha: file.lastModified });
+  while (primero) { try { await primero; break; } catch {} }
+  if (primero) return pedirUrl();
+  const p = primero = pedirUrl();
+  p.catch(() => { if (primero === p) primero = null; });
   return p;
 }
 
-// Manda el archivo desde el byte `desde`. Resuelve cuando Google confirma que lo tiene entero.
-function mandar(item, desde) {
-  const { file } = item;
+// Un envío con progreso. Se corta solo si pasa un minuto sin avanzar.
+function enviar(metodo, url, headers, cuerpo, alAvanzar) {
   return new Promise((ok, mal) => {
     const x = new XMLHttpRequest();
     let reloj;
     const latido = () => { clearTimeout(reloj); reloj = setTimeout(() => x.abort(), SIN_AVANCE); };
-    x.open("PUT", item.url);
-    x.setRequestHeader("Content-Type", tipoDe(file));
-    if (desde) x.setRequestHeader("Content-Range", `bytes ${desde}-${file.size - 1}/${file.size}`);
-    x.upload.onprogress = e => { latido(); item.enviado = Math.min(file.size, desde + e.loaded); render(); };
-    x.onload = () => (x.status === 200 || x.status === 201 ? ok() : mal(new Error("Drive respondió " + x.status)));
-    x.onerror = x.onabort = () => mal(new Error("Se cortó la subida"));
+    x.open(metodo, url);
+    for (const h in headers) x.setRequestHeader(h, headers[h]);
+    x.upload.onprogress = e => { latido(); alAvanzar(e.loaded); };
+    x.onload = () => ok(x);
+    x.onerror = () => mal(new Error("envío cortado"));
+    x.onabort = () => mal(new Error("envío trabado"));
     x.onloadend = () => { clearTimeout(reloj); F.xhrs.delete(x); };
     F.xhrs.add(x);
     latido();
-    x.send(desde ? file.slice(desde) : file);
+    x.send(cuerpo);
   });
 }
 
+// Manda el archivo desde el byte `desde`, directo a Google. Termina cuando Google lo tiene entero.
+async function mandarDirecto(item, desde) {
+  const { file } = item;
+  const headers = { "Content-Type": tipoDe(file) };
+  if (desde) headers["Content-Range"] = `bytes ${desde}-${file.size - 1}/${file.size}`;
+  let salio = false;
+  try {
+    const x = await enviar("PUT", item.url, headers, desde ? file.slice(desde) : file, n => { salio ||= n > 0; avance(item, desde + n); });
+    if (x.status !== 200 && x.status !== 201) throw new Error("Drive " + x.status);
+  } catch (e) {
+    // Ni arrancó, o ya falló dos veces: de acá en más, por la función
+    item.fallas = (item.fallas || 0) + 1;
+    if (!salio || item.fallas >= 2) F.puente = true;
+    throw e;
+  }
+}
+
+// Plan B: de a pedacitos a través de la función, sin depender de que el navegador le hable a Google
+async function mandarPorPuente(item, desde, tanda) {
+  const { file } = item;
+  while (tanda === F.tanda) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw fatal("sin_sesion");
+    const hasta = Math.min(file.size, desde + PEDAZO);
+    const base = desde;
+    const x = await enviar("POST", `${SUPABASE_URL}/functions/v1/fotos`, {
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: SUPABASE_ANON_KEY,
+      "Content-Type": "application/octet-stream",
+      "x-subida": item.url,
+      "x-rango": `bytes ${desde}-${hasta - 1}/${file.size}`,
+    }, file.slice(desde, hasta), n => avance(item, base + n));
+    let r = {};
+    try { r = JSON.parse(x.responseText); } catch {}
+    if (r.listo) return;
+    if (x.status !== 200 || !(r.desde > desde)) throw FATALES[r.error] ? fatal(r.error) : new Error(r.error || "puente " + x.status);
+    desde = r.desde;
+  }
+}
+
+const avance = (item, n) => { item.enviado = Math.min(item.file.size, n); render(); };
+
 async function subir(item, tanda) {
   const { file } = item;
+  let llego = 0; // hasta dónde confirmó Google
   for (let n = 0; ; n++) {
     try {
       let desde = 0;
@@ -102,11 +149,12 @@ async function subir(item, tanda) {
         const e = await pedir({ accion: "estado", url: item.url, bytes: file.size });
         if (e.listo) return;
         if (e.vencida) item.url = null; else desde = e.desde;
+        if (desde > llego) { llego = desde; n = 0; }
       }
       if (!item.url) item.url = (await iniciar(file)).url;
       if (tanda !== F.tanda) return;
       item.enviado = desde;
-      await mandar(item, desde);
+      await (F.puente ? mandarPorPuente(item, desde, tanda) : mandarDirecto(item, desde));
       return;
     } catch (e) {
       if (tanda !== F.tanda) return;
@@ -135,7 +183,7 @@ async function siguiente() {
     if (tanda !== F.tanda) return;
     item.estado = "error";
     item.enviado = 0;
-    item.error = e.fatal || "Se cortó la conexión.";
+    item.error = e.fatal || `Se cortó la conexión (${e.message}).`;
   }
   F.corriendo--;
   render();

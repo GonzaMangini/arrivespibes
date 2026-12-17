@@ -4,6 +4,7 @@
 //  Los archivos NO pasan por acá. Esta función chequea que el que pide sea del
 //  grupo, abre una "subida reanudable" en Drive y devuelve esa URL de un solo uso.
 //  El celu manda el archivo directo a Google con esa URL.
+//  Solo si eso falla (red o navegador que lo bloquea) los manda de a pedacitos por acá.
 //
 //  Se configura con 3 secretos (ver SETUP.md, paso i):
 //    GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN
@@ -12,6 +13,10 @@
 const CARPETA = "YA ESTAMOS · Fotos verano 26/27";
 const MARCA = "ya-estamos-fotos"; // identifica la carpeta aunque le cambies el nombre
 const MAX_BYTES = 10 * 1024 ** 3;
+const MAX_PEDAZO = 8 * 1024 ** 2;
+// true = cualquiera que tenga el link ve la carpeta, sin pedir permiso por mail (no puede borrar ni editar).
+// Si lo pasás a false, sacá también el acceso por link desde Drive.
+const VER_CON_LINK = true;
 const DRIVE = "https://www.googleapis.com/drive/v3/files";
 const SUBIDA = "https://www.googleapis.com/upload/drive/v3/files";
 
@@ -58,12 +63,17 @@ async function buscarCarpeta(auth: string) {
 }
 
 // Recién creada, Drive puede tardar unos segundos en mostrarla en las búsquedas
+// (y de paso no se la busca de nuevo por cada foto)
 let reciente: { datos: { id: string; webViewLink: string }; hasta: number } | null = null;
+const recordar = (datos: { id: string; webViewLink: string }) => {
+  reciente = { datos, hasta: Date.now() + 120_000 };
+  return datos;
+};
 
 async function carpeta(auth: string) {
-  const hay = await buscarCarpeta(auth);
-  if (hay) return hay;
   if (reciente && Date.now() < reciente.hasta) return reciente.datos;
+  const hay = await buscarCarpeta(auth);
+  if (hay) return recordar(hay);
   const r = await fetch(`${DRIVE}?fields=id,webViewLink`, {
     method: "POST",
     headers: { Authorization: auth, "Content-Type": "application/json" },
@@ -71,13 +81,38 @@ async function carpeta(auth: string) {
   });
   if (!r.ok) throw await fallaDrive(r, "crear carpeta");
   const nueva = await r.json();
-  const datos = (await buscarCarpeta(auth)) ?? nueva;
-  reciente = { datos, hasta: Date.now() + 60_000 };
-  return datos;
+  return recordar((await buscarCarpeta(auth)) ?? nueva);
+}
+
+async function abrirConLink(auth: string, id: string) {
+  const url = `${DRIVE}/${id}/permissions`;
+  const r = await fetch(`${url}?fields=permissions(type)`, { headers: { Authorization: auth } });
+  if (!r.ok) throw await fallaDrive(r, "ver permisos");
+  if ((await r.json()).permissions.some((p: { type: string }) => p.type === "anyone")) return;
+  const c = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "anyone", role: "reader" }),
+  });
+  if (!c.ok) throw await fallaDrive(c, "abrir carpeta con link");
+  await c.body?.cancel();
 }
 
 /* ---------------- quién pide ---------------- */
-async function miembro(req: Request): Promise<{ apodo: string; es_admin: boolean }> {
+const conocidos = new Map<string, { perfil: { apodo: string }; hasta: number }>();
+
+async function miembro(req: Request): Promise<{ apodo: string }> {
+  // Se recuerda 2 minutos, para no volver a preguntar por cada foto de la tanda
+  const sesion = req.headers.get("Authorization") ?? "";
+  const c = conocidos.get(sesion);
+  if (c && Date.now() < c.hasta) return c.perfil;
+  const perfil = await buscarMiembro(req);
+  if (conocidos.size > 100) conocidos.clear();
+  conocidos.set(sesion, { perfil, hasta: Date.now() + 120_000 });
+  return perfil;
+}
+
+async function buscarMiembro(req: Request): Promise<{ apodo: string }> {
   const base = Deno.env.get("SUPABASE_URL")!;
   const headers = {
     Authorization: req.headers.get("Authorization") ?? "",
@@ -87,7 +122,7 @@ async function miembro(req: Request): Promise<{ apodo: string; es_admin: boolean
   if (!u.ok) throw new Falla("sin_sesion", 401);
   const { id } = await u.json();
   if (!id) throw new Falla("sin_sesion", 401);
-  const p = await fetch(`${base}/rest/v1/perfiles?select=apodo,es_admin&id=eq.${encodeURIComponent(id)}`, { headers });
+  const p = await fetch(`${base}/rest/v1/perfiles?select=apodo&id=eq.${encodeURIComponent(id)}`, { headers });
   const [perfil] = p.ok ? await p.json() : [];
   if (!perfil) throw new Falla("no_es_del_grupo", 403);
   return perfil;
@@ -138,8 +173,23 @@ async function iniciar(b: any, quien: { apodo: string }, origen: string) {
 // ¿Cuánto llegó a recibir Google? (para retomar una subida cortada)
 // deno-lint-ignore no-explicit-any
 async function estado(b: any) {
-  if (typeof b.url !== "string" || !b.url.startsWith(`${SUBIDA}?`) || !Number.isSafeInteger(b.bytes)) throw new Falla("pedido_invalido");
-  const r = await fetch(b.url, { method: "PUT", headers: { "Content-Range": `bytes */${b.bytes}` }, redirect: "manual" });
+  if (!Number.isSafeInteger(b.bytes)) throw new Falla("pedido_invalido");
+  return await ponerEnDrive(b.url, `bytes */${b.bytes}`);
+}
+
+// Plan B: un pedacito del archivo que pasa por acá en vez de ir directo a Google
+async function pedazo(req: Request) {
+  const rango = req.headers.get("x-rango") ?? "";
+  if (!/^bytes \d+-\d+\/\d+$/.test(rango)) throw new Falla("pedido_invalido");
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_PEDAZO) throw new Falla("pedido_invalido", 413);
+  const datos = await req.arrayBuffer();
+  if (!datos.byteLength || datos.byteLength > MAX_PEDAZO) throw new Falla("pedido_invalido", 413);
+  return await ponerEnDrive(req.headers.get("x-subida"), rango, datos);
+}
+
+async function ponerEnDrive(url: unknown, rango: string, body?: ArrayBuffer) {
+  if (typeof url !== "string" || !url.startsWith(`${SUBIDA}?`)) throw new Falla("pedido_invalido");
+  const r = await fetch(url, { method: "PUT", headers: { "Content-Range": rango }, body, redirect: "manual" });
   await r.body?.cancel();
   if (r.ok) return { listo: true };
   if (r.status === 308) {
@@ -161,13 +211,17 @@ Deno.serve(async (req: Request) => {
   try {
     if (req.method !== "POST") throw new Falla("pedido_invalido", 405);
     const quien = await miembro(req);
+    if (req.headers.has("x-subida")) return Response.json(await pedazo(req), { headers: cors });
     const b = await req.json().catch(() => null);
     let res: unknown;
     if (b?.accion === "iniciar") res = await iniciar(b, quien, req.headers.get("Origin") ?? "");
     else if (b?.accion === "estado") res = await estado(b);
     else if (b?.accion === "carpeta") {
-      if (!quien.es_admin) throw new Falla("solo_admin", 403);
-      res = { url: (await carpeta(`Bearer ${await tokenGoogle()}`)).webViewLink };
+      const auth = `Bearer ${await tokenGoogle()}`;
+      const c = await carpeta(auth);
+      // Si no se puede abrir, igual se devuelve el link: el dueño entra lo mismo
+      if (VER_CON_LINK) await abrirConLink(auth, c.id).catch((e) => console.error(e));
+      res = { url: c.webViewLink };
     } else throw new Falla("pedido_invalido");
     return Response.json(res, { headers: cors });
   } catch (e) {

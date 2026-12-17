@@ -147,9 +147,9 @@ Cualquiera que entre ve la etiqueta **📸 Fotos** y sube lo que quiera. Va todo
    - **Deploy a new function → Via Editor**: nombre `fotos` (tal cual), borrá el ejemplo, pegá todo `supabase/functions/fotos/index.ts` → **Deploy**.
    - En los detalles de la función, **desactivá "Verify JWT"** (la sesión la valida la función).
 
-**4. Probar**: publicá la web, entrá, subí una foto y tocá **📂 Abrir la carpeta en Drive** (ese botón lo ve solo el admin).
+**4. Probar**: publicá la web, entrá, subí una foto y tocá **📂 Ver las fotos de todos**.
 
-Para que los demás vean las fotos, compartí esa carpeta desde Drive. Podés cambiarle el nombre o moverla: la app la sigue encontrando.
+La primera vez que alguien toca **📂 Ver las fotos de todos**, la carpeta queda abierta para cualquiera que tenga el link (solo ver). Para cambiarlo: `VER_CON_LINK` en la función, y sacá el acceso por link en Drive. Podés cambiarle el nombre o moverla: la app la sigue encontrando.
 
 | Mensaje en la app | Qué revisar |
 |---|---|

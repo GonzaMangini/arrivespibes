@@ -444,8 +444,9 @@
 <dialog class="sheet x-sheet" id="fotosSheet" aria-labelledby="fotosTitle">
   <h2 id="fotosTitle">Fotos y videos 📸</h2>
   <p class="x-sub">Elegí todas las que quieras. Van directo al Drive del grupo, en calidad original.</p>
-  <input type="file" id="fotosInput" accept="image/*,video/*" multiple hidden>
+  <input type="file" id="fotosInput" accept="image/*,image/heic,image/heif,video/*" multiple hidden>
   <button type="button" class="btn sun full" id="fotosElegir">📸 Elegir fotos y videos</button>
+  <p class="x-muted">Después de elegir, el celu puede tardar un rato en preparar los videos. Es normal.</p>
   <div class="x-prog" id="fotosProg" hidden>
     <progress id="fotosBar" max="100" value="0" aria-label="Progreso de la subida"></progress>
     <b id="fotosTxt"></b>
@@ -455,7 +456,7 @@
     <p class="err" id="fotosErrTxt" role="alert"></p>
     <button type="button" class="btn full" id="fotosRetry">🔁 Reintentar</button>
   </div>
-  <button type="button" class="btn full" id="fotosDrive" hidden>📂 Abrir la carpeta en Drive</button>
+  <button type="button" class="btn full" id="fotosDrive">📂 Ver las fotos de todos</button>
   <button class="linkbtn" type="button" data-cerrar>Cerrar</button>
 </dialog>
 
