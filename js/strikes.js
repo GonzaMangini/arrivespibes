@@ -6,7 +6,7 @@
 import { sb } from "./supabase.js";
 import { $, esc, toast, burst, avatarEl } from "./ui.js";
 
-const PRENDA = "se parte un fernet 🥃"; // cambiá la prenda acá
+const PRENDA = "le toca prenda 🔥"; // cuál es, lo decide el grupo
 const TOPE = 3;
 
 const S = { me: null, admin: false, perfiles: new Map(), strikes: [], abierto: null, canal: null, bound: false };
