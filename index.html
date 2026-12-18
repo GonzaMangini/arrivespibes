@@ -241,6 +241,7 @@
 
   <!-- PRÓXIMO -->
   <section style="padding-top:28px">
+    <button type="button" class="btn sun full mail-aviso" id="mailAviso" hidden>✉️ Agregá tu mail</button>
     <div class="next" id="next"></div>
   </section>
 
@@ -479,12 +480,32 @@
   <button class="linkbtn" type="button" data-cerrar>Cerrar</button>
 </dialog>
 
+<dialog class="sheet x-sheet" id="mailSheet" aria-labelledby="mailTitle">
+  <h2 id="mailTitle">Tu mail ✉️</h2>
+  <p class="x-sub">Lo ven solo vos y Gonza, no el resto del grupo.</p>
+  <form id="mailForm" novalidate>
+    <input class="input" id="mailTxt" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="nombre@gmail.com" aria-label="Tu mail">
+    <p class="err" id="mailErr" role="alert" hidden></p>
+    <button type="submit" class="btn sun full" id="mailGuardar">Guardar</button>
+  </form>
+  <button type="button" class="linkbtn" id="mailBorrar" hidden>Borrar mi mail</button>
+  <div id="mailAdmin" hidden>
+    <hr class="x-sep">
+    <span class="x-lbl" id="mailCuenta"></span>
+    <ul class="mail-lista" id="mailLista"></ul>
+    <p class="x-muted" id="mailFaltan"></p>
+    <button type="button" class="btn full" id="mailCopiar">📋 Copiar todos los mails</button>
+  </div>
+  <button class="linkbtn" type="button" data-cerrar>Cerrar</button>
+</dialog>
+
 <dialog class="sheet" id="meSheet" aria-labelledby="meName">
   <div class="sav" id="meAv"></div>
   <div class="sname" id="meName"></div>
   <div class="smail" id="meMail"></div>
   <span class="lbl me-lbl">Tu cara</span>
   <div class="pick me-pick" id="meEmoji" role="radiogroup" aria-label="Tu emoji"></div>
+  <button class="btn full" id="mailPerfil" type="button" hidden>✉️ Agregar mi mail</button>
   <button class="btn full" id="logoutBtn" type="button">Salir</button>
   <button class="linkbtn" id="meClose" type="button">Cerrar</button>
 </dialog>
