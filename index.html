@@ -515,24 +515,24 @@
 const LUGAR = "Madryn";
 const ANIO_DIC = 2026;   // diciembre = este año, enero/febrero = el siguiente
 const PIBES = [
-  { n:"Ivo",               a:"21/12", b:"15/01", roast:"Se va el 15. El 10 ya va a estar con el \"che, ¿y si me extiendo?\". No se extiende nunca. Nunca." },
-  { n:"Joaco",             a:"23/12", b:"03/01", roast:"Cae el 23, justo para la Nochebuena. Cálculo fino: cero días de laburo previo, cien por ciento de comida." },
-  { n:"Colo",              a:"16/12", b:"04/01", roast:"Llega el 16 y el 17 ya está rojo como camarón. Colo, el protector solar no es opcional, por el amor de dios." },
-  { n:"Gordo",             a:"19/12", b:"30/01", roast:"Seis semanas. Se garantiza asado diario y que la parrilla no se enfríe nunca." },
-  { n:"Lucas",             a:"16/12", b:null,    roast:"Pasaje de ida. ¿La vuelta? A definir. Spoiler: nunca." },
-  { n:"Rambo",             a:"17/12", b:null,    roast:"Sin fecha de vuelta. Rambo no se va: lo sacan." },
-  { n:"Pájaro",            a:"22/12", b:"19/01", fuera:["23/12","26/12"], roast:"Aterriza el 22 y levanta vuelo el 19 de enero. Cuatro semanas de nido prestado." },
-  { n:"Fau",               a:"26/12", b:"08/01", roast:"Llega el 26 \"porque pasa la Navidad con la familia\". Traducción: no quiso poner para los regalos." },
-  { n:"Defi",              a:"22/12", b:"01/01", roast:"Se va el 1/1. Brinda a las 00 y a las 10 está en la terminal con la resaca puesta." },
-  { n:"Agus",              a:"14/12", b:"03/01", roast:"El primero. Llega una semana antes a calentar la arena. Ansiedad nivel: dios." },
-  { n:"Tomás",             a:"16/12", b:"05/02", roast:"Hasta el 5 de febrero. ¿Este muchacho labura? Preguntamos por un amigo." },
-  { n:"La Chispa",         a:"30/12", b:"03/01", roast:"Cuatro noches. Viene para el Año Nuevo y se vuelve. Turismo de resaca." },
-  { n:"Pepo",              a:"20/12", b:"20/01", roast:"Del 20 al 20. Un mes justito, prolijo. Sospechosamente organizado." },
-  // Vienen pero sin fecha: dejá a/b vacíos y cuando la pasen, completalas
-  { n:"Paisa",             a:"23/12", b:"02/01", roast:"Confirmó que viene. ¿Cuándo? Ni él sabe. Misterio nacional." },
-  { n:"Grego",             a:"23/12", b:"02/01", roast:"\"Después te confirmo.\" Después es una unidad de tiempo que la ciencia todavía no midió." },
+  { n:"Ivo",               a:"21/12", b:"15/01", roast:"Se va el 15. El 14 ya está con el \"che, ¿y si me quedo?\". No se queda nunca. Nunca, cagón." },
+  { n:"Joaco",             a:"23/12", b:"03/01", roast:"Once noches. Cae justo para comer y se va justo antes de lavar. Un parásito con buen timing." },
+  { n:"Colo",              a:"16/12", b:"04/01", roast:"Vino blanco teta y se va a ir fucsia. El protector solar no es opcional, Colo, la puta madre." },
+  { n:"Gordo",             a:"19/12", b:"30/01", roast:"Seis semanas de asado. Las vacas de Chubut ya pidieron asilo en La Pampa." },
+  { n:"Lucas",             a:"16/12", b:null,    roast:"Pasaje de ida. Sin vuelta, sin plan y sin un mango. Escondan el sillón." },
+  { n:"Rambo",             a:"17/12", b:null,    roast:"Sin fecha de vuelta. Nombre de máquina de guerra, rendimiento de reposera." },
+  { n:"Pájaro",            a:"22/12", b:"19/01", fuera:["23/12","26/12"], roast:"Llega el 22, se va el 23, vuelve el 27. No tiene amigos, tiene escalas." },
+  { n:"Fau",               a:"26/12", b:"08/01", roast:"Se pierde la Navidad y La Reno. Cae el 26 a comer las sobras, como un campeón." },
+  { n:"Defi",              a:"22/12", b:"01/01", roast:"Se va el 1 de enero. Nadie en la historia tuvo algo que hacer el 2, Defi. Nadie." },
+  { n:"Agus",              a:"14/12", b:"03/01", roast:"El primero en llegar y se va el 3, cuando se pone bueno. Todo antes de tiempo. Todo." },
+  { n:"Tomás",             a:"16/12", b:"05/02", roast:"Hasta el 5 de febrero. 51 noches. ¿De qué labura? Hay tres teorías y ninguna es legal." },
+  { n:"La Chispa",         a:"30/12", b:"03/01", roast:"Cuatro noches. Hay yogures que duran más en la heladera." },
+  { n:"Pepo",              a:"20/12", b:"20/01", roast:"Del 20 al 20. No se toma vacaciones: cierra el balance. No va a La Reno, se lo prohibió el Excel." },
+  // Si alguno viene pero no tiene fecha: dejá a/b en null y cuando la pase, completala
+  { n:"Paisa",             a:"23/12", b:"02/01", roast:"Diez noches: siete de resaca, dos buscando el cargador y una de vacaciones." },
+  { n:"Grego",             a:"23/12", b:"02/01", roast:"Diez noches y no va a La Reno. ¿Viniste a Madryn o a hacer reposo, hermano?" },
   // No vienen: no:true -> sale en gris
-  { n:"Feli",  no:true,    a:null,    b:null,    roast:"Seis años esperando esto y Feli no viene. Que lo cuente él en el grupo." },
+  { n:"Feli",  no:true,    a:null,    b:null,    roast:"Seis años esperando esto y no viene. Lo va a mirar por historias, el muy cagón." },
 ];
 
 // Los que ya están en Madryn
@@ -738,106 +738,126 @@ function renderCards() {
 }
 
 /* ---------- CHICANAS ---------- */
-function chicana() {
+// Para agregar un chiste: una línea más en la lista. Si tiene fecha de vencimiento:
+//   hasta("25/12", "…")  sale hasta ese día inclusive   ·   desde("25/12", "…")  sale a partir de ese día
+let mazo = [];
+function armarMazo() {
   const t = todayNum();
-  const p = pick(P), q = pick(P.filter(x => x !== p));
-  const closed = P.filter(x => x.e);
-  const pool = [
-    () => p.roast.replace(/^/, `${p.n}: `),
-    () => `Faltan ${Math.max(0, p.s - t)} días para que ${p.n} llegue diciendo "¿y, qué hacemos?"`,
-    () => `${p.n} y ${q.n} van a discutir quién hace el asado. Gana el Gordo.`,
-    () => `La Chispa viene 4 noches y va a querer opinar de todo.`,
-    () => `Tomás se queda hasta febrero. Si alguien sabe de qué labura, que avise.`,
-    () => `Defi brinda el 31 y el 1 se toma el bondi. Récord mundial de visita exprés.`,
-    () => `Lucas y Rambo no tienen pasaje de vuelta. Ojo que se quedan con tu cuarto.`,
-    () => `Agus llega el 14. Va a estar dos semanas mandando fotos de la playa al grupo. Insoportable.`,
-    () => `${p.n} dice que esta vez no se duerme antes de las 12 el 31. Apuestas abiertas.`,
-    () => `Seis años sin juntarnos y ${p.n} igual va a llegar tarde.`,
-    () => `Encuesta: ¿quién es el primero en decir "che, me pinta volver a vivir acá"? Favorito: ${p.n}.`,
-    () => `${q.n} ya tiene preparada la anécdota de hace 10 años que nadie quiere volver a escuchar.`,
-    () => `Fau se pierde la Navidad. Igual le guardamos vitel toné. Vencido, pero le guardamos.`,
-    () => `Pepo llega el 20 y se va el 20. Tiene Excel para las vacaciones, seguro.`,
-    () => `El Pájaro llega el 22. Ojo con dejar la ventana abierta que se vuela.`,
-    () => `Ivo llega el 21. Al 22 ya está pidiendo prestada una ojota.`,
-    () => `Joaco cae el 23. Justo a tiempo para comer y justo tarde para ayudar a cocinar.`,
-    () => `Paisa y Grego confirmaron que vienen. Fecha: en algún momento entre hoy y el 2030.`,
-    () => `Feli no viene. Seis años esperando y pega el faltazo. Queda anotado.`,
-    () => `Fran estaba acá todo este tiempo y nadie se dio cuenta. Ninja de Madryn.`,
-    () => `Tomás se queda 51 noches. Eso no son vacaciones, es pedir asilo político.`,
-    () => `La Chispa se baja del micro, brinda y se vuelve a subir. Le dura más el viaje que la joda.`,
-    () => `Defi se va el 1 de enero. El único ser humano que se pierde el after del 1 por miedo a la cuenta.`,
-    () => `Lucas y Rambo sin pasaje de vuelta. O se enamoraron de Madryn o no les alcanzó la plata. Apostamos todo a lo segundo.`,
-    () => `Agus llega el 14 y se pasa dos semanas diciendo "cuando lleguen los pibes...". Agus, nadie te pidió que vinieras antes.`,
-    () => `Feli no viene. En las fotos lo vamos a meter con Photoshop. Mal hecho. A propósito.`,
-    () => `Pepo llega el 20 y se va el 20. Seguro tiene alarma para el asado y una planilla para dividir el fernet.`,
-    () => `Joaco cae el 23. No llega a ayudar, llega a comer. Lo hace desde los 8 años.`,
-    () => `El Pájaro aterriza el 22. Cuidado donde se apoya, que deja la marca.`,
-    () => `El Gordo se queda hasta el 30 de enero. La carnicería de Madryn ya pidió refuerzos a Trelew.`,
-    () => `Rambo no tiene fecha de vuelta. No es que se queda: es que nadie se anima a decirle que se vaya.`,
-    () => `Paisa y Grego dijeron "vengo". En idioma pibe eso es un 40% de probabilidad, siendo generosos.`,
-    () => `Paisa viene sin fecha. Va a aparecer un día cualquiera tocando timbre a las 4 de la mañana con una birra caliente.`,
-    () => `Fran estuvo en Madryn todo este tiempo y nadie lo notó. Fran, parpadeá dos veces si estás bien.`,
-    () => `Zote, Gonza, Cusca y Fran ya están en Madryn. El resto son turistas con nostalgia y valija con rueditas.`,
-    () => `Seis años sin vernos. Apuesta: en menos de dos horas alguien saca LA anécdota. La misma de siempre. Y nos reímos igual.`,
-    () => `Regla de la casa: el primero que se duerme el 31 amanece con la cara dibujada. Candidato fuerte: ${p.n}.`,
-    () => `${p.n} va a decir "este año tranqui" el 30. El 31 a las 6 AM lo encuentran abrazado a un parlante.`,
-    () => `${p.n} va a llegar con "algo para la casa": un paquete de papas abierto en el viaje.`,
-    () => `${p.n} dice que este verano "la rompe". Lo mismo dijo hace seis años y terminó dormido en una reposera a las 2.`,
-    () => `${p.n} va a encarar el 31 y lo van a rebotar antes del brindis. Récord personal: rebotado en 2026 y en 2027 la misma noche.`,
-    () => `${p.n} y ${q.n} salen juntos al boliche. Vuelven juntos también. Solos. Abrazados. Como siempre.`,
-    () => `${p.n} va a decir que "tiene algo en Buenos Aires". Ese algo no existe. Nunca existió.`,
-    () => `${p.n} va a mostrar la foto de "una que lo re quiere". Es de Instagram. Y no lo sigue.`,
-    () => `Tomás se queda 51 noches. Con 51 intentos algo tiene que garpar. Estadísticamente. Dicen.`,
-    () => `La Chispa viene 4 noches. No le da el tiempo ni para que lo claven en visto.`,
-    () => `Rambo sin fecha de vuelta: o se quedó por una mina o lo echaron de la casa. Spoiler: lo echaron.`,
-    () => `Feli no viene porque no lo dejan. Ya sabemos quién maneja el control remoto en esa casa.`,
-    () => `El Colo viene con fe. La misma fe con la que viene hace seis años. Resultados: cero.`,
-    () => `${p.n} se va a poner a bailar cumbia a las 5 AM convencido de que lo están mirando. Lo están mirando, sí. Para filmarlo.`,
-    () => `${p.n} y ${q.n}: uno de los dos termina durmiendo en el auto. Se aceptan apuestas.`,
-    () => `${p.n} va a pedir "un cachito" de cada plato y se va a comer media parrilla.`,
-    () => `Encuesta: ¿quién es el primero en pelearse por la música? Todos votaron a ${p.n}. Hasta ${p.n}.`,
-    () => `${p.n} va a decir "yo pongo después" ${Math.floor(Math.random()*8)+5} veces este verano. Va a poner cero.`,
-    () => `El 31 somos ${N}. Fernet por cabeza: no preguntes. Hígados por cabeza: uno, y cansado.`,
-    () => `Agus llega 16 días antes que La Chispa. Cuando La Chispa baje del micro, Agus ya va a tener tonada de Madryn.`,
-    () => `Tomás llega el 16 de diciembre y se va el 5 de febrero. Su jefe todavía cree que está con COVID.`,
-    () => `Lucas no sacó pasaje de vuelta "para ver cómo pinta". Pinta que se queda a dormir en tu sillón hasta marzo.`,
-    () => `Rambo dice que viene "unos días". Rambo, en 2019 dijiste lo mismo y te fuiste en abril.`,
-    () => `El Gordo se queda seis semanas. No por los pibes: por el vacío de la carnicería de la esquina.`,
-    () => `Pepo ya armó el grupo "Gastos Verano 26/27". Nadie lo silenció todavía. Dale tiempo.`,
-    () => `Ivo llega el 21 y el 22 ya está preguntando "¿y qué hacemos hoy?". Lo mismo que ayer, Ivo. Nada.`,
-    () => `Defi viene 10 días y se pierde el 1 de enero a la tarde, que es el único momento en que estamos todos vivos.`,
-    () => `El Pájaro llega el 22. Para el 23 ya se acomodó en la mejor cama "porque llegó cansado del viaje".`,
-    () => `Joaco llega el 23. Justo después de que alguien limpió. Casualidad, seguro.`,
-    () => `Fau llega el 26 con cara de "¿me perdí algo?". Sí, Fau. Te perdiste todo. Y lo filmamos.`,
-    () => `La Chispa: cuatro noches. Más que vacaciones, es una escala técnica.`,
-    () => `Feli no viene. El 31 le vamos a hacer una videollamada solo para que vea que no lo extrañamos.`,
-    () => `Feli tuvo seis años para organizarse. Seis. Hay gente que se recibió de médico en menos.`,
-    () => `Paisa sin fecha, Grego sin fecha. Si vienen los dos juntos, nos enteramos cuando estén tocando timbre.`,
-    () => `Grego va a llegar el día que se vaya el último y va a decir "¿y, qué hacemos?".`,
-    () => `Paisa avisa que viene "seguro". Paisa también dijo "seguro" en el cumple de 15 de su prima. No fue.`,
-    () => `Zote, Gonza, Cusca y Fran ya están acá. Ellos no vienen de vacaciones: ellos SON las vacaciones.`,
-    () => `Gonza hizo una página web para contar los días. Eso no es ansiedad. Bueno, sí. Es ansiedad.`,
-    () => `Fran vive en Madryn y nadie lo invitó a nada en seis años. Este verano se cobra todo.`,
-    () => `${p.n} va a llegar con la valija llena y se va a ir con la valija llena de ropa de ${q.n}.`,
-    () => `${p.n} va a decir "no tomo más" a las 11 de la mañana del 1. A las 8 de la noche ya está pidiendo hielo.`,
-    () => `${p.n} va a contar cuánto le salió el pasaje. Tres veces. Por día.`,
-    () => `${p.n} se va a meter al mar y va a salir a los 4 segundos gritando. Bienvenido a la Patagonia, campeón.`,
-    () => `${p.n} se va a hacer el que nada y va a terminar en la orilla con el agua por la rodilla.`,
-    () => `${p.n} va a hacer el asado una vez. Una. Y lo va a recordar todo el verano.`,
-    () => `${p.n} va a ponerse protector factor 4 "para broncearse". Termina como el Colo.`,
-    () => `${p.n} y ${q.n} van a discutir de fútbol a las 4 AM como si alguno de los dos supiera algo.`,
-    () => `${p.n} va a decir "mañana salgo a correr por la costanera". Spoiler: no.`,
-    () => `${p.n} se va a quedar dormido en la playa y va a volver con la marca de la ojota en el pie.`,
-    () => `${p.n} va a querer poner su música en la previa. Lo vamos a dejar. Diez segundos.`,
-    () => `${p.n} va a perder el celular el 31. Lo va a encontrar el 2. En la heladera.`,
-    () => `${p.n} va a jurar que el viento de Madryn "no es para tanto". Le va a volar la reposera al mar.`,
-    () => `${p.n} va a pedir prestado el cargador el día 1 y lo devuelve el día que se va. Si lo devuelve.`,
-    () => `Seis años sin vernos y ${p.n} sigue contando el mismo chiste. Y ${q.n} se sigue riendo. Es un ecosistema.`,
-    () => `${p.n} va a decir "estoy a dieta" mientras se come el chorizo número cuatro.`,
-    () => `Ranking de "llego en 5 minutos": 1) ${p.n}. 2) ${q.n}. 3) Nadie más, porque esos dos nunca llegan.`,
-    () => `El Colo llega el 16 y ya va a tener tomada la mejor reposera. Dueño del lugar.`,
-  ];
-  return pick(pool)();
+  const hasta = (d, s) => t <= parse(d) ? s : null;
+  const desde = (d, s) => t >= parse(d) ? s : null;
+  // Dos al azar entre los que están o están por caer (los que ya se fueron no cuentan)
+  const vivos = [...P.filter(p => t <= p.eff), ...L];
+  const dos = () => { const a = pick(vivos); return [a.n, pick(vivos.filter(x => x !== a)).n]; };
+  const azar = f => { if (vivos.length < 2) return null; return f(...dos()); };
+
+  const lista = [
+    /* --- LA RENO --- */
+    hasta("25/12", `La Reno: 75 lucas la entrada. LA ENTRADA. Por esa guita el reno te tiene que llevar a tu casa.`),
+    hasta("25/12", `75 lucas para entrar a La Reno y adentro el vaso de fernet sale un riñón. Papá Noel no te trae nada: te afana.`),
+    hasta("25/12", `La Reno: el que la sacó temprano la pagó barata. El que la sacó último financia el trineo, el reno y la primera comunión del DJ.`),
+    hasta("25/12", `Grego, Pepo y Gonza no van a La Reno "porque no tienen ganas". Ganas tienen. Lo que no tienen es 75 lucas.`),
+    hasta("25/12", `Grego, Pepo y Gonza en Navidad: tres boludos, un pan dulce y diciendo "la estamos pasando mejor acá" cada 15 minutos.`),
+    hasta("25/12", `Pepo no va a La Reno. Puso las 75 lucas en el Excel y la planilla le devolvió "¿sos pelotudo?".`),
+    hasta("25/12", `Gonza no va a La Reno, pero hizo una página web. Cada uno se arruina la juventud como puede.`),
+    hasta("25/12", `Grego no va a La Reno. Viene 10 días y la noche más cara del año la pasa en ojotas. Un adelantado.`),
+    hasta("25/12", `Los que van a La Reno: 75 lucas para terminar a las 6 AM comiendo un pancho con los mismos boludos de siempre.`),
+    hasta("25/12", `Con 75 lucas de La Reno hacés un asado para varios. O entrás solo a un lugar a que te pisen. Vos elegís, campeón.`),
+    hasta("25/12", `Fau llega el 26. Se pierde La Reno por un día. O es un pelotudo con el calendario o es el más vivo de todos.`),
+    hasta("25/12", `El Pájaro llega el 22 y el 23 se toma el palo. Le dijeron "75 lucas la entrada" y levantó vuelo.`),
+    hasta("24/12", azar((a, b) => `${a} le va a pedir a ${b} que le banque La Reno "y el lunes te transfiero". No aclaró de qué año.`)),
+    desde("25/12", `Los que fueron a La Reno todavía están pagando La Reno.`),
+    desde("25/12", `Pregunten a los de La Reno cómo estuvo. Van a decir "una locura". Por 75 lucas no te van a decir que fue una cagada.`),
+    desde("25/12", `Grego, Pepo y Gonza no fueron a La Reno. Son los únicos tres que pueden pagar el hielo. Vayan a mangarles.`),
+
+    /* --- EL EGRESO --- */
+    `Los pibes en el egreso de las hermanas del Colo y Agus: 23 años y peleándose con un nene de 12 por la última empanadita.`,
+    `23 años y de joda en un egreso. El de la puerta no sabe si pedirles la entrada o preguntarles a qué hora pasan a buscar a los chicos.`,
+    `En el egreso les van a preguntar "¿ustedes son los padres?". Y con esas entradas, no da para ofenderse.`,
+    `El Colo y Agus pusieron a las hermanas, la familia puso la fiesta y los pibes pusieron la vergüenza.`,
+    `Agus, son TUS amigos los que están vaciando la barra en el egreso de tu hermana. Andá pensando cómo se lo explicás a tu vieja.`,
+    `Colo, tu vieja invitó a "dos o tres amigos tuyos". Cayeron todos, comieron como presos y uno le dijo "tía" al mozo.`,
+    `Los egresados tienen toda la vida por delante. Los pibes están ahí para mostrarles lo que NO hay que hacer con ella.`,
+    `Pibes, a los 23 uno va a un egreso con saco y regalo. Ustedes fueron con sed.`,
+    azar((a, b) => `${a} en el egreso: "yo a los 17 era terrible". ${b} estaba ahí, ${a}. Eras un pelotudo. Seguís.`),
+    azar(a => `${a} dio consejos de vida en el egreso. ${a}, que todavía le pregunta a la vieja cómo se lava un buzo.`),
+    azar(a => `En el carnaval carioca del egreso, ${a} se puso el gorro, la corbata en la cabeza y perdió la dignidad. El gorro lo devolvió.`),
+
+    /* --- LOS QUE VIENEN DOS MINUTOS --- */
+    `La Chispa: 4 noches. Hay yogures en la heladera que se quedan más que vos, forro.`,
+    `La Chispa viene 4 noches. El bolso ni lo abre. El cepillo de dientes se entera en el viaje de vuelta.`,
+    `La Chispa: con ese nombre y 4 noches, es literal. Prende, hace "pfff" y se apaga.`,
+    `La Chispa cae el 30 y el 3 se raja. No es amigo, es delivery.`,
+    hasta("30/12", `La Chispa llega el 30 a la noche, saluda, pregunta la clave del wifi y ya es hora de despedirlo.`),
+    `Defi se va el 1 de enero. UNO DE ENERO. ¿Qué tenés que hacer el 2, hijo de mil? Nadie tiene nada que hacer el 2.`,
+    `Defi el 1 de enero en el micro, con resaca, al lado de una señora que come milanesa con olor. Te lo buscaste solo.`,
+    `Defi se toma el palo el 1. Justo el día que hay que limpiar. Rata, pero con timing.`,
+    `Paisa y Grego: del 23 al 2. Diez noches. Parecen una excursión de jubilados, pero con menos aguante.`,
+    `Paisa viene 10 noches. Siete de resaca, dos buscando el cargador y una de vacaciones.`,
+    `Grego, 10 noches y encima no va a La Reno. Hermano, ¿viniste a Madryn o a hacer reposo?`,
+    `Joaco se va el 3. El tiempo justo para comer, cagar y no lavar un puto plato.`,
+    `Agus se va el 3 de enero. Vino antes que todos y se va cuando se pone bueno. Eyaculación precoz, pero en vacaciones.`,
+    `El Colo se va el 4. Vino blanco, se va fucsia. Es un semáforo el hijo de puta.`,
+    `Fau: 13 noches y se perdió la Navidad. Viene como película pirata: empezada y cortada.`,
+    `Ranking de cagones: 1) La Chispa, 4 noches. 2) Defi, Paisa y Grego, 10 cada uno. 3) Feli, que ni se presentó a competir.`,
+
+    /* --- LOS QUE NO SE VAN MÁS --- */
+    `Tomás se queda hasta el 5 de febrero. 51 noches. A esa altura no es visita: que ponga para las expensas, la concha de la lora.`,
+    `¿De qué labura Tomás? Hay tres teorías en el grupo y ninguna es legal.`,
+    `Lucas y Rambo sin pasaje de vuelta. Uno es un espíritu libre. El otro también es un vago de mierda.`,
+    `Rambo: nombre de máquina de guerra, rendimiento de reposera.`,
+    `Lucas no tiene fecha de vuelta. Tampoco tiene plan. Ni plata. Tiene una ojota y mucha fe.`,
+    `El Gordo se queda hasta el 30 de enero. Las vacas de Chubut ya armaron un grupo de WhatsApp.`,
+    `El Gordo dice que se cuida. Y es verdad: cuida que nadie le toque el vacío.`,
+    `Pepo: del 20 al 20. Ni un día más ni uno menos. Ese no se toma vacaciones, cierra el balance.`,
+    `Pepo te cobra hasta el hielo. Te manda el detalle por mail y vos todavía estás masticando.`,
+    `Ivo hasta el 15. El 14 va a estar diciendo "che, ¿y si me quedo?" con la misma convicción con la que dice "este año me pongo las pilas".`,
+    `Pájaro: llega, se va a los dos días, vuelve a los cuatro. No tiene amigos, tiene escalas.`,
+
+    /* --- LOCALES Y FELI --- */
+    `Feli no viene. El único strike que no hace falta votar.`,
+    `Feli no viene, pero los audios de 6 minutos explicando por qué sí llegaron. Nadie los escuchó, cagón.`,
+    `Feli: seis años esperando este verano y lo va a ver por historias. Dale like, forro.`,
+    `Gonza cuenta los días con una página web, los strikes con una base de datos y las minas con los dedos de una oreja.`,
+    `Gonza es el único que pone strikes. Le dieron un botón y ya se cree la FIFA.`,
+    `Zote vive acá y va a ser el último en llegar a todo. Son cinco cuadras, Zote. CINCO.`,
+    `Cusca vive en Madryn y va a la playa cuando vienen ustedes. El mar le manda "hola, ¿quién sos?".`,
+    `Fran, local, casa, playa a la vuelta, y lo que más hace es clavar el visto. Un artista.`,
+
+    /* --- STRIKES --- */
+    `Cambiar una comida con los pibes por la guacha: strike. Y bien puesto, pollerudo.`,
+    azar(a => `${a} va a decir "es injusto" cuando le cobren el strike. ${a}, sos injusto vos con esa cara y nadie te dijo nada.`),
+    azar((a, b) => `${a} a un strike de tocarle prenda. ${b} ya está pensando algo asqueroso. (Esto es mentira, pero los dos se cagaron.)`),
+
+    /* --- PARA CUALQUIERA --- */
+    azar(a => `${a} dice que está "en su mejor momento". Imaginate lo que fue el peor, la puta madre.`),
+    azar(a => `${a} tiene menos levante que la bici con las dos ruedas pinchadas.`),
+    azar((a, b) => `Si el cerebro de ${a} fuera nafta, no le alcanza ni para prender la moto de ${b}. Que no tiene moto.`),
+    azar(a => `${a} dijo "una y nos vamos". Eso fue hace tres días. Seguimos buscándolo.`),
+    azar(a => `${a} se sacó la remera en la playa y Guardacostas mandó a devolverlo al agua.`),
+    azar((a, b) => `${a} y ${b} comparten una sola neurona. Esta semana la tiene ${pick([a, b])}. Se nota poco.`),
+    azar(a => `${a} va a decir "yo manejo, tomé poquito". Dame las llaves, pelotudo.`),
+    azar(a => `A ${a} lo clavaron en visto tantas veces que ya es monumento histórico.`),
+    azar(a => `${a} trajo tres perfumes y ningún talento.`),
+    azar(a => `${a} no pone plata, no cocina y no lava. Pero opina. Cómo opina el sorete.`),
+    azar((a, b) => `${a} le debe guita a ${b} desde el secundario. Con intereses ya le corresponde un riñón.`),
+    azar(a => `${a} a los 23: le duele la espalda, toma omeprazol y pide "bajen un cachito la música".`),
+    azar(a => `${a} se va a tirar al mar haciéndose el macho. A los 4 segundos le cambia la voz.`),
+    azar(a => `${a} va a decir que el viento de Madryn "no es para tanto". Le va a volar la reposera, la toalla y la dignidad.`),
+    azar(a => `${a} va a hacer UN asado. Crudo. Y lo va a contar hasta que se muera.`),
+    azar((a, b) => `${a} y ${b} salen a romper la noche. Vuelven juntos, solos y llorando con una de Damas Gratis.`),
+    azar(a => `${a} va a perder el celular el 31. Aparece el 2. En la heladera. Adentro del vitel toné.`),
+    azar(a => `${a} va a decir "yo pongo después". Después es como el horizonte: caminás y nunca llega, rata.`),
+    azar(a => `El primero que se duerme el 31 amanece con una japi dibujada en la frente. Favorito en las apuestas: ${a}.`),
+    azar((a, b) => `${a} sigue contando la misma anécdota hace seis años y ${b} se sigue riendo. Háganse ver los dos.`),
+  ].filter(Boolean);
+
+  for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [lista[i], lista[j]] = [lista[j], lista[i]]; }
+  return lista;
+}
+// Salen todos antes de repetir alguno
+function chicana() {
+  if (!mazo.length) mazo = armarMazo();
+  return mazo.pop();
 }
 let lastChicana = "";
 document.getElementById("chicanaBtn").addEventListener("click", e => {
