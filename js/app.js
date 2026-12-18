@@ -3,6 +3,7 @@ import { $, toast, burst, avatarEl } from "./ui.js";
 import { startInteracciones, stopInteracciones } from "./interacciones.js";
 import { startExtras, stopExtras } from "./extras.js";
 import { startFotos, stopFotos } from "./fotos.js";
+import { startStrikes, stopStrikes } from "./strikes.js";
 
 const TABS = ["cuenta", "encuestas", "preguntas", "asados"];
 const EMOJIS = ["😎", "🤙", "🍺", "🧉", "🔥", "🌊", "🏖️", "🦀", "🐧", "🐋", "🥩", "⚽", "🎸", "🤠", "👽", "🦩", "🐒", "🍕"];
@@ -68,7 +69,7 @@ async function applySession(session) {
   const my = ++seq;
   app.session = session;
   if (!session) {
-    stopInteracciones(); stopExtras(); stopFotos();
+    stopInteracciones(); stopExtras(); stopFotos(); stopStrikes();
     app.perfil = null;
     app.state = "anon";
     render();
@@ -85,14 +86,14 @@ async function applySession(session) {
 
   if (error) {
     console.error(error);
-    stopInteracciones(); stopExtras(); stopFotos();
+    stopInteracciones(); stopExtras(); stopFotos(); stopStrikes();
     app.state = "offline";
   } else if (data) {
     app.perfil = data;
     app.state = "member";
   } else {
     // Cuenta sin perfil: no debería pasar (las crea usuarios.sql). Afuera.
-    stopInteracciones(); stopExtras(); stopFotos();
+    stopInteracciones(); stopExtras(); stopFotos(); stopStrikes();
     await sb.auth.signOut({ scope: "local" });
     if (my !== seq) return;
     app.session = null;
@@ -104,6 +105,7 @@ async function applySession(session) {
     startInteracciones(app.perfil);
     startExtras(app.perfil);
     startFotos(app.perfil);
+    startStrikes(app.perfil);
     if (login.bienvenida) {
       login.bienvenida = false;
       toast(`Adentro, ${app.perfil.apodo} 🎉`);

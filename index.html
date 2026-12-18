@@ -417,6 +417,9 @@
   <button type="button" class="tag fotos" id="tagFotos" hidden>
     <span class="tag-ic" aria-hidden="true">📸</span><span class="tag-t">Fotos</span><span class="tag-n" id="tagFotosN">Subir</span>
   </button>
+  <button type="button" class="tag strikes" id="tagStrikes" hidden>
+    <span class="tag-ic" aria-hidden="true">❌</span><span class="tag-t">Strikes</span><span class="tag-n" id="tagStrikesN">0/3</span>
+  </button>
 </div>
 
 <dialog class="sheet x-sheet" id="aiSheet" aria-labelledby="aiTitle">
@@ -457,6 +460,22 @@
     <button type="button" class="btn full" id="fotosRetry">🔁 Reintentar</button>
   </div>
   <button type="button" class="btn full" id="fotosDrive">📂 Ver las fotos de todos</button>
+  <button class="linkbtn" type="button" data-cerrar>Cerrar</button>
+</dialog>
+
+<dialog class="sheet x-sheet" id="strikesSheet" aria-labelledby="strikesTitle">
+  <h2 id="strikesTitle">Strikes ❌</h2>
+  <p class="x-sub" id="strikesRegla"></p>
+  <details class="st-admin" id="strikesAdmin" hidden>
+    <summary class="btn sun full">❌ Poner un strike</summary>
+    <form id="strikesForm" novalidate>
+      <select class="input" id="stQuien" aria-label="Quién"></select>
+      <input class="input" id="stMotivo" maxlength="140" placeholder="No vino a comer por la guacha" aria-label="Motivo" autocomplete="off">
+      <input class="input" id="stDia" type="date" lang="es-AR" aria-label="Día">
+      <button type="submit" class="btn full" id="stPoner">Cobrar strike</button>
+    </form>
+  </details>
+  <ul class="st-lista" id="strikesLista"></ul>
   <button class="linkbtn" type="button" data-cerrar>Cerrar</button>
 </dialog>
 

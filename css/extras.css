@@ -5,15 +5,16 @@
 .tag:active{transform:translateX(-2px) scale(.97)}
 .tag.playa{background:#7fd3ff}
 .tag.fotos{background:#ffb3c7}
+.tag.strikes{background:#fff}
 .tag-ic{font-size:24px;line-height:1}
 .tag-t{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 .tag-n{font-size:15px;font-weight:800;line-height:1.1;font-family:"JetBrains Mono",ui-monospace,monospace}
 @media (max-width:520px){
-  .tags{top:70px;gap:8px}
-  .tag{min-width:50px;padding:6px 6px 5px 8px;border-width:2.5px;border-radius:14px 0 0 14px}
-  .tag-ic{font-size:20px}
-  .tag-t{font-size:9px}
-  .tag-n{font-size:13px}
+  .tags{top:66px;gap:6px}
+  .tag{min-width:50px;gap:0;padding:4px 5px 3px 7px;border-width:2.5px;border-radius:14px 0 0 14px}
+  .tag-ic{font-size:17px}
+  .tag-t{font-size:8.5px;line-height:1.25}
+  .tag-n{font-size:12px}
 }
 
 /* ---------- hojas ---------- */
@@ -48,3 +49,23 @@
 .x-prog progress::-webkit-progress-value{background:var(--mint)}
 .x-prog progress::-moz-progress-bar{background:var(--mint)}
 .x-sep{height:0;border:0;border-top:2px dashed var(--ink);opacity:.25;margin:18px 0 12px}
+
+/* ---------- strikes ---------- */
+.st-admin summary{list-style:none;margin-top:0}
+.st-admin summary::-webkit-details-marker{display:none}
+.st-admin form{display:grid;gap:10px;margin-top:14px}
+.st-admin .input{min-width:0;font-size:16px;padding:10px 12px}
+.st-admin .btn.full{margin-top:0}
+.st-lista{list-style:none;margin:16px 0 0;padding:0;text-align:left}
+.st-fila{border-bottom:2px dashed var(--sand2);padding:8px 4px}
+.st-fila.debe{background:#ffd4d7;border:2px solid var(--coral);border-radius:14px;padding:8px 10px 12px;margin-bottom:8px}
+.st-fila summary{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;list-style:none}
+.st-fila summary::-webkit-details-marker{display:none}
+.st-marcas{font-size:17px;font-weight:800;white-space:nowrap}
+.st-motivos{list-style:none;margin:6px 0 4px;padding:0}
+.st-motivos li{display:flex;align-items:center;gap:10px;padding:5px 0 5px 40px;font-size:15px}
+.st-motivos span{flex:1;min-width:0;overflow-wrap:anywhere}
+.st-motivos .saldado{opacity:.55}
+.st-motivos button{font:inherit;font-weight:800;color:var(--coral);background:none;border:0;padding:6px 10px;cursor:pointer}
+.st-prenda{font-weight:800;margin:8px 0 0}
+.st-cumplio{margin-top:10px;width:100%}
